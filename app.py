@@ -27,13 +27,13 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from tabao import sefaz
-from tabao.catalogo import (agrupar_produtos, nome_amigavel,
+from tabao.catalogo import (agrupar_produtos, produtos_para_lista, nome_amigavel,
                             produto_por_chave)
 from tabao.categorias import nome_da_categoria, todas_as_categorias
 from tabao.cesta import cesta_comparavel, estatisticas_do_item, montar_ranking
 from tabao.categorias import categorizar
 from tabao.chave import ChaveInvalidaError, interpretar
-from tabao.produtos import CESTA_BASICA, classificar, nome_do_item
+from tabao.produtos import normalizar, CESTA_BASICA, classificar, nome_do_item
 from tabao.qrcode_nfce import QRCodeInvalidoError, interpretar_url, ler_de_imagem
 from tabao.mapa import (CacheMapa, MapaError, TIPOS_OSM, importar_area,
                         locais_dos_estabelecimentos, localizar_estabelecimento,
@@ -410,26 +410,34 @@ def lista_compras(id_lista):
     lista = repo.obter_lista(usuario.id, id_lista)
     if lista is None:
         abort(404)
-    tipo = request.args.get("tipo", "solido")
-    if tipo not in UNIDADES:
-        abort(400)
+    catalogo = produtos_para_lista(repo.precos)
+    consulta = request.args.get("q", "").strip()[:160]
+    termo = normalizar(consulta)
+    nomes = sorted(catalogo, key=normalizar)
+    selecionado = next((nome for nome in nomes if normalizar(nome) == termo), None)
+    resultados = [nome for nome in nomes if termo and
+                  all(palavra in normalizar(nome) for palavra in termo.split())]
+
     if request.method == "POST":
         _conferir_csrf()
-        nome = request.form.get("produto", "").strip()
+        selecionado = request.form.get("produto", "")
+        if selecionado not in catalogo:
+            abort(400)
+        tipo = catalogo[selecionado]
         unidade = request.form.get("unidade")
         texto = request.form.get("quantidade", "").strip().replace(",", ".")
-        if not 1 <= len(nome) <= 120:
-            flash("Informe um produto de até 120 caracteres.", "erro")
-        elif unidade not in UNIDADES[tipo]:
-            flash("Escolha uma unidade válida para o tipo do produto.", "erro")
+        if unidade not in UNIDADES[tipo]:
+            flash("Escolha uma unidade válida para o produto.", "erro")
         elif not re.fullmatch(r"[0-9]{1,12}(?:\.[0-9]{1,3})?", texto) or Decimal(texto) <= 0:
             flash("Informe uma quantidade positiva, com até três casas decimais.", "erro")
         else:
-            if not repo.adicionar_item(usuario.id, id_lista, nome, tipo, Decimal(texto), unidade):
+            if not repo.adicionar_item(usuario.id, id_lista, selecionado, tipo, Decimal(texto), unidade):
                 abort(404)
-            return redirect(url_for("lista_compras", id_lista=id_lista, tipo=tipo))
-    return render_template("lista.html", nome=lista[0], itens=lista[1], tipo=tipo,
-                           id_lista=id_lista, unidades=UNIDADES[tipo])
+            return redirect(url_for("lista_compras", id_lista=id_lista))
+
+    return render_template("lista.html", nome=lista[0], itens=lista[1], id_lista=id_lista,
+                           nomes=nomes, consulta=consulta, selecionado=selecionado,
+                           resultados=resultados, unidades=UNIDADES[catalogo[selecionado]] if selecionado else ())
 
 
 @app.get("/meus-cupons")
@@ -933,7 +941,8 @@ def inicio():
     """Mapa dos mercados da região, destacando os que já têm preços."""
     cache = CacheMapa(MAPA)
     repo = repositorio()
-    todos = _mercados_com_precos(repo, cache)
+    com_precos = _mercados_com_precos(repo, cache)
+    todos = com_precos or cache.locais
     por_tipo: dict[str, int] = {}
     for local in todos:
         por_tipo[local.tipo] = por_tipo.get(local.tipo, 0) + 1
@@ -942,7 +951,10 @@ def inicio():
     # cobertura_minima=0.0 para incluir mesmo quem tem poucos itens da cesta.
     custos = {c.cnpj: c for c in montar_ranking(repo.precos, cobertura_minima=0.0).estabelecimentos}
     precos_por_cnpj: dict[str, int] = {}
+    ultima_coleta = {}
     for p in repo.precos:
+        dia = p.observado_em.date()
+        ultima_coleta[p.cnpj] = max(ultima_coleta.get(p.cnpj, dia), dia)
         precos_por_cnpj[p.cnpj] = precos_por_cnpj.get(p.cnpj, 0) + 1
 
     def valores(cnpj: str) -> dict:
@@ -951,6 +963,7 @@ def inicio():
             "cesta": round(c.custo_total, 2) if c and c.custo_total > 0 else None,
             "itens_cesta": c.itens_encontrados if c else 0,
             "n_precos": precos_por_cnpj.get(cnpj, 0),
+            "ultima_coleta": ultima_coleta[cnpj].strftime("%d/%m/%Y") if cnpj in ultima_coleta else None,
         }
 
     locais = [{
@@ -976,11 +989,12 @@ def inicio():
         "mapa.html",
         cache=cache,
         total_locais=len(todos),
+        apenas_mapeados=not com_precos,
         por_tipo=dict(sorted(por_tipo.items(), key=lambda kv: -kv[1])),
 
         tipos=TIPOS_OSM,
-        locais_json=json.dumps(locais, ensure_ascii=False),
-        centro_json=json.dumps(centro),
+        locais=locais,
+        centro=centro,
     )
 
 

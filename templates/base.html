@@ -176,7 +176,7 @@
   /* ---------- barra de abas ---------- */
   .abas{position:fixed;left:0;right:0;bottom:0;z-index:900;
         background:rgba(255,255,255,.96);backdrop-filter:blur(12px);
-        border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(4,1fr);
+        border-top:1px solid var(--linha);display:grid;grid-template-columns:repeat(5,1fr);
         padding-bottom:env(safe-area-inset-bottom)}
   .aba{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
        height:var(--barra);color:var(--suave);font-size:11px;font-weight:600}
@@ -202,7 +202,7 @@
   .instalar .fechar{background:none;color:var(--suave);padding:6px 4px;font-size:18px}
 
   @media (min-width:760px){
-    .abas{grid-template-columns:repeat(4,110px);justify-content:center;
+    .abas{grid-template-columns:repeat(5,100px);justify-content:center;
           border-radius:99px 99px 0 0;left:50%;right:auto;transform:translateX(-50%);
           border:1px solid var(--linha);border-bottom:none}
   }
@@ -283,6 +283,12 @@
       <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
     </svg>
     Buscar
+  </a>
+  <a class="aba {{ 'ativa' if request.endpoint in ('listas', 'lista_compras') }}" href="{{ url_for('listas') }}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/>
+    </svg>
+    Listas
   </a>
 </nav>
 

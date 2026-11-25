@@ -1,0 +1,1472 @@
+{
+  "origem": "https://tabao-chi.vercel.app",
+  "consulta": "2026-11-25",
+  "mercados": [
+    {
+      "nome": "Sendas Distribuidora",
+      "cnpj": "06057223054344",
+      "latitude": -16.69569,
+      "longitude": -49.2693948,
+      "endereco": "PORTUGAL, 744, SET MARISTA, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Cerveja Tiger 350 ml",
+          "preco": 2.95,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Condicionador 250 ml",
+          "preco": 16.45,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Creme dental Total Colgate 90 g",
+          "preco": 7.95,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Loção hidratante Dove 200 ml",
+          "preco": 27.9,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Sabonete Phebo 90 g",
+          "preco": 3.49,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Shampoo Dove 400 ml",
+          "preco": 18.95,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Bebida láctea Batavo 540 g",
+          "preco": 4.95,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Manteiga 500 g",
+          "preco": 17.95,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Petit suisse 320 g",
+          "preco": 5.49,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Detergente Coco Oeste 500 ml",
+          "preco": 1.29,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Detergente Maçã Oeste 500 ml",
+          "preco": 1.29,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Sabão Omo 800 g",
+          "preco": 10.75,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Arroz Tio Jorge 5 kg",
+          "preco": 18.75,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Azeite Borges 500 ml",
+          "preco": 18.9,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Feijão Kicaldo 1 kg",
+          "preco": 6.59,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Fermento Dona Benta 100 g",
+          "preco": 3.09,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Mistura para glacê 300 g",
+          "preco": 5.29,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Óleo de soja Soya 900 ml",
+          "preco": 6.79,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Pão de queijo 800 g",
+          "preco": 7.99,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Fósforo Fiat Lux 6 un.",
+          "preco": 2.99,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        },
+        {
+          "produto": "Sacola 58x70 cm",
+          "preco": 0.25,
+          "unidade": "un.",
+          "data": "2022-11-02"
+        }
+      ]
+    },
+    {
+      "nome": "Supermercado Laranjeiras",
+      "cnpj": "05780764000160",
+      "latitude": -16.7415133,
+      "longitude": -49.229881,
+      "endereco": "DO MATO, S/N, CHACARAS BELA VISTA, APARECIDA DE GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Café extra 250 g",
+          "preco": 11.99,
+          "unidade": "un.",
+          "data": "2023-03-11"
+        },
+        {
+          "produto": "Linguiça",
+          "preco": 20.99,
+          "unidade": "kg",
+          "data": "2023-03-11"
+        },
+        {
+          "produto": "Arroz 5 kg",
+          "preco": 22.98,
+          "unidade": "un.",
+          "data": "2023-03-11"
+        }
+      ]
+    },
+    {
+      "nome": "Grassa",
+      "cnpj": "24576222000115",
+      "latitude": -16.7054781,
+      "longitude": -49.203528,
+      "endereco": "ALPHAVILLE FLAMBOYANT, 111, FAZ GAMELEIRA, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Cerveja Colorado 600 ml",
+          "preco": 14.69,
+          "unidade": "un.",
+          "data": "2026-10-09"
+        }
+      ]
+    },
+    {
+      "nome": "Atacadao Costa",
+      "cnpj": "27289076000801",
+      "latitude": -16.6611291,
+      "longitude": -49.2619026,
+      "endereco": "GOIAS, 2151, SET CENTRAL, GOIANIA, GO",
+      "precisao": "endereco",
+      "itens": [
+        {
+          "produto": "Café em cápsula Cappuccino Dolce Gusto 117 g",
+          "preco": 24.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Café em cápsula Espresso Dolce Gusto 80 g",
+          "preco": 24.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Café em cápsula Expresso Intenso Dolce Gusto 80 g",
+          "preco": 24.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Energético Green zero açúcar Monster 473 ml",
+          "preco": 10.49,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Linguiça Copacol 700 g",
+          "preco": 15.59,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Coloração",
+          "preco": 41.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Creme hidratante Nivea 100 g",
+          "preco": 29.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Desodorante Nivea 50 ml",
+          "preco": 9.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Loção hidratante Nivea 400 ml",
+          "preco": 25.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Papel higiênico Neutro",
+          "preco": 35.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Tomate extra por kg",
+          "preco": 9.99,
+          "unidade": "kg",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Creme de leite Italac 200 g",
+          "preco": 2.59,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Leite Piracanjuba 1 l",
+          "preco": 5.59,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Manteiga Italac 500 g",
+          "preco": 16.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Queijo muçarela Italac por kg",
+          "preco": 38.99,
+          "unidade": "kg",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Flanela Laranja Copalimpa 30x50 cm",
+          "preco": 4.69,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Flanela Laranja Copalimpa 40x60 cm",
+          "preco": 5.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Limpador Veja 500 ml",
+          "preco": 13.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Pano de limpeza Copalimpa 66x44 cm",
+          "preco": 9.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Sabão Brilhante 4 kg",
+          "preco": 47.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Água sanitária Ypê 5 l",
+          "preco": 13.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Macarrão Emege 500 g",
+          "preco": 2.59,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Vinagre Castelo 750 ml",
+          "preco": 3.79,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Vinagre Pomar 400 ml",
+          "preco": 21.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Filme PVC Lumipam 28x30 cm",
+          "preco": 8.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Papel toalha Snob 2 un.",
+          "preco": 7.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        },
+        {
+          "produto": "Saco Copalimpa 75x50 cm",
+          "preco": 12.99,
+          "unidade": "un.",
+          "data": "2026-09-20"
+        }
+      ]
+    },
+    {
+      "nome": "Pao de Acucar - Supermercado",
+      "cnpj": "47508411117932",
+      "latitude": -16.683735,
+      "longitude": -49.265103,
+      "endereco": "REPUBLICA DO LIBANO, 2079, SETOR OESTE, GOIANIA, GO",
+      "precisao": "endereco",
+      "itens": [
+        {
+          "produto": "Leite 1 l",
+          "preco": 3.99,
+          "unidade": "un.",
+          "data": "2023-01-11"
+        },
+        {
+          "produto": "Pão 500 g",
+          "preco": 12.99,
+          "unidade": "un.",
+          "data": "2023-01-02"
+        }
+      ]
+    },
+    {
+      "nome": "Duo Gelatto Sorvetes",
+      "cnpj": "35400943000196",
+      "latitude": -16.7427119,
+      "longitude": -49.2158304,
+      "endereco": "AVENIDA BELA VISTA, 1077, JARDIM BELA VISTA, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Açaí 15 l",
+          "preco": 48.9,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Picolé",
+          "preco": 3.25,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Picolé",
+          "preco": 8.0,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Picolé",
+          "preco": 2.5,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Picolé Limão",
+          "preco": 2.8,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Picolé Maracujá",
+          "preco": 3.8,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Picolé Morango",
+          "preco": 3.25,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Picolé Zero",
+          "preco": 8.9,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Sorvete por kg",
+          "preco": 64.89,
+          "unidade": "kg",
+          "data": "2026-10-11"
+        },
+        {
+          "produto": "Paçoca",
+          "preco": 1.0,
+          "unidade": "un.",
+          "data": "2026-10-11"
+        }
+      ]
+    },
+    {
+      "nome": "Supermercado Caramuru",
+      "cnpj": "00058238000178",
+      "latitude": -16.6560681,
+      "longitude": -49.2717292,
+      "endereco": "AVENIDA MARECHAL RONDON, 1195,, SETOR MARECHAL RONDON, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "SOUL GELATO ACAI TRUFADO C/ LEITINHO 1,5 LT",
+          "preco": 38.99,
+          "unidade": "un.",
+          "data": "2026-09-29"
+        },
+        {
+          "produto": "NUTRI MORANGO 1L",
+          "preco": 5.99,
+          "unidade": "un.",
+          "data": "2026-10-13"
+        },
+        {
+          "produto": "Leite condensado Itambé 395 g",
+          "preco": 8.99,
+          "unidade": "un.",
+          "data": "2026-09-29"
+        },
+        {
+          "produto": "Limpador 500 ml",
+          "preco": 11.99,
+          "unidade": "un.",
+          "data": "2026-09-29"
+        },
+        {
+          "produto": "Macarrão 85 g",
+          "preco": 2.99,
+          "unidade": "un.",
+          "data": "2026-10-13"
+        },
+        {
+          "produto": "Macarrão 85 g",
+          "preco": 2.99,
+          "unidade": "un.",
+          "data": "2026-10-13"
+        },
+        {
+          "produto": "PAD DONNUTS RECHEADO UND",
+          "preco": 9.0,
+          "unidade": "un.",
+          "data": "2026-09-29"
+        },
+        {
+          "produto": "TECLADO MUSICAL REF DT10227",
+          "preco": 71.99,
+          "unidade": "un.",
+          "data": "2026-10-01"
+        },
+        {
+          "produto": "Biscoito 300 g",
+          "preco": 5.49,
+          "unidade": "un.",
+          "data": "2026-10-13"
+        }
+      ]
+    },
+    {
+      "nome": "Carrefour",
+      "cnpj": "45543915002478",
+      "latitude": -16.7096061,
+      "longitude": -49.2340899,
+      "endereco": "DEPUTADO JAMEL CECILIO, 3900, JARDINS GOIAS, GOIANIA, GO",
+      "precisao": "endereco",
+      "itens": [
+        {
+          "produto": "Café Nescafe",
+          "preco": 15.9,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Cerveja Hoegaarden 330 ml",
+          "preco": 2.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Cerveja Stella",
+          "preco": 3.95,
+          "unidade": "un.",
+          "data": "2026-09-04"
+        },
+        {
+          "produto": "Chá Leão",
+          "preco": 10.19,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Chá Maçã Carrefour",
+          "preco": 4.79,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Refresco em pó Caju Mid",
+          "preco": 1.19,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Refresco em pó Goiaba Mid",
+          "preco": 1.19,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Refresco em pó Mid",
+          "preco": 1.19,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Refrigerante 600 ml",
+          "preco": 6.49,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Refrigerante Coca Cola",
+          "preco": 13.69,
+          "unidade": "un.",
+          "data": "2023-01-07"
+        },
+        {
+          "produto": "Suco 200 ml",
+          "preco": 3.0,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Suco Uva",
+          "preco": 15.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Coxinha da asa",
+          "preco": 1.99,
+          "unidade": "kg",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Cupim por kg",
+          "preco": 31.9,
+          "unidade": "kg",
+          "data": "2023-01-07"
+        },
+        {
+          "produto": "Frango Sadia 1 kg",
+          "preco": 11.59,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "SAND CARNE SECA 160G",
+          "preco": 7.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Tilápia",
+          "preco": 10.89,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Morango congelado Morango Santa C",
+          "preco": 18.93,
+          "unidade": "un.",
+          "data": "2026-10-10"
+        },
+        {
+          "produto": "Polpa de fruta",
+          "preco": 1.19,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Polpa de fruta 100 g",
+          "preco": 1.19,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Polpa de fruta 100 g",
+          "preco": 1.19,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Polpa de fruta Caju 100 g",
+          "preco": 1.19,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Aparelho de barbear Carrefour",
+          "preco": 8.25,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Kit banho",
+          "preco": 36.19,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Papel higiênico",
+          "preco": 23.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Protetor diário Carefree",
+          "preco": 19.99,
+          "unidade": "un.",
+          "data": "2023-01-07"
+        },
+        {
+          "produto": "Sabonete Glicerina Phebo",
+          "preco": 6.29,
+          "unidade": "un.",
+          "data": "2026-10-10"
+        },
+        {
+          "produto": "Sabonete Liquido Carrefour",
+          "preco": 7.49,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Toalha umedecida Johnsons",
+          "preco": 12.49,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Banana por kg",
+          "preco": 2.99,
+          "unidade": "kg",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Berinjela 1 kg",
+          "preco": 4.39,
+          "unidade": "un.",
+          "data": "2023-01-07"
+        },
+        {
+          "produto": "Laranja por kg",
+          "preco": 7.98,
+          "unidade": "kg",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Melão Amarelo por kg",
+          "preco": 6.59,
+          "unidade": "kg",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Mirtilo",
+          "preco": 9.9,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Ovos",
+          "preco": 9.79,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Uva Verde",
+          "preco": 9.9,
+          "unidade": "un.",
+          "data": "2026-10-10"
+        },
+        {
+          "produto": "Iogurte Grego Itambé",
+          "preco": 9.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Iogurte Liquido Nestlé",
+          "preco": 14.49,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Iogurte Natural Carrefour",
+          "preco": 2.59,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Iogurte Natural Nestlé",
+          "preco": 6.58,
+          "unidade": "un.",
+          "data": "2026-10-10"
+        },
+        {
+          "produto": "Leite Carrefour",
+          "preco": 3.89,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Leite semidesnatado Italac",
+          "preco": 5.99,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Manteiga",
+          "preco": 19.91,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Manteiga sem sal Carrefour",
+          "preco": 5.99,
+          "unidade": "un.",
+          "data": "2023-01-07"
+        },
+        {
+          "produto": "Mortadela",
+          "preco": 18.19,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Peito de peru fatiado 100 g",
+          "preco": 3.5,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Petit suisse 320 g",
+          "preco": 11.39,
+          "unidade": "un.",
+          "data": "2026-10-10"
+        },
+        {
+          "produto": "Salame fatiado 310 g",
+          "preco": 18.9,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Amaciante Carrefour",
+          "preco": 8.39,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Desinfetante 2 l",
+          "preco": 7.49,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Detergente Antib Liquido Ypê",
+          "preco": 3.49,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Detergente Clear Liquido Ypê",
+          "preco": 2.69,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Detergente Clear Ypê 500 ml",
+          "preco": 2.79,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Detergente Coco Limpol 500 ml",
+          "preco": 2.29,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Detergente Coco Ypê 500 ml",
+          "preco": 2.79,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Detergente Ypê 500 ml",
+          "preco": 2.79,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Lã de aço",
+          "preco": 1.39,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Sabão Ypê",
+          "preco": 15.59,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Água sanitária 2 l",
+          "preco": 4.99,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Água sanitária Zupp 2 l",
+          "preco": 5.99,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Azeitona Verde",
+          "preco": 13.69,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Açúcar",
+          "preco": 14.99,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Condimento",
+          "preco": 4.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Creme de milho Dicel 400 g",
+          "preco": 2.69,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Fermento Royal",
+          "preco": 3.49,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Flocão de milho Carrefour",
+          "preco": 3.69,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Gelatina Cereja Royal 25 g",
+          "preco": 1.59,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Macarrão",
+          "preco": 4.09,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Milho de pipoca 500 g",
+          "preco": 5.39,
+          "unidade": "un.",
+          "data": "2023-01-07"
+        },
+        {
+          "produto": "Tapioca",
+          "preco": 5.59,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Tapioca Carrefour",
+          "preco": 11.79,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Biscoito",
+          "preco": 3.79,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Biscoito Marilan",
+          "preco": 8.89,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Bisnaguinha Pullman",
+          "preco": 10.39,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Bisnaguinha Seven Boys",
+          "preco": 7.19,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Empadão 300 g",
+          "preco": 11.49,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Pão",
+          "preco": 14.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Pão café com leite",
+          "preco": 5.9,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Pão de forma",
+          "preco": 7.99,
+          "unidade": "un.",
+          "data": "2026-10-10"
+        },
+        {
+          "produto": "Pão de forma",
+          "preco": 10.49,
+          "unidade": "un.",
+          "data": "2025-12-29"
+        },
+        {
+          "produto": "Pão de forma Trigost",
+          "preco": 6.99,
+          "unidade": "un.",
+          "data": "2025-12-29"
+        },
+        {
+          "produto": "Pão de leite Seven Boys",
+          "preco": 8.09,
+          "unidade": "un.",
+          "data": "2025-12-29"
+        },
+        {
+          "produto": "Pão de queijo",
+          "preco": 5.49,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Calcinha",
+          "preco": 29.99,
+          "unidade": "un.",
+          "data": "2023-02-12"
+        },
+        {
+          "produto": "Calcinha 2 un.",
+          "preco": 21.99,
+          "unidade": "un.",
+          "data": "2023-02-12"
+        },
+        {
+          "produto": "Calça",
+          "preco": 22.97,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Calça",
+          "preco": 19.97,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Camiseta",
+          "preco": 29.97,
+          "unidade": "un.",
+          "data": "2023-01-07"
+        },
+        {
+          "produto": "Regata",
+          "preco": 22.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Garrafa",
+          "preco": 51.99,
+          "unidade": "un.",
+          "data": "2022-12-05"
+        },
+        {
+          "produto": "Inseticida Raid",
+          "preco": 20.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Kit escolar",
+          "preco": 11.99,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Papel toalha Carrefour",
+          "preco": 12.59,
+          "unidade": "un.",
+          "data": "2026-09-26"
+        },
+        {
+          "produto": "Óleo essencial 120 ml",
+          "preco": 7.29,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        },
+        {
+          "produto": "Óleo essencial 120 ml",
+          "preco": 7.29,
+          "unidade": "un.",
+          "data": "2023-01-22"
+        }
+      ]
+    },
+    {
+      "nome": "Atacadao",
+      "cnpj": "93209765049205",
+      "latitude": -16.6634628,
+      "longitude": -49.2584372,
+      "endereco": "AVENIDA INDEPENDENCIA, 4950, SET CENTRAL, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "REF.COCA-COLA ZERO",
+          "preco": 11.29,
+          "unidade": "un.",
+          "data": "2026-09-30"
+        },
+        {
+          "produto": "Leite",
+          "preco": 7.99,
+          "unidade": "un.",
+          "data": "2026-09-30"
+        },
+        {
+          "produto": "CEREAL MAT.KELLOGGS",
+          "preco": 31.29,
+          "unidade": "un.",
+          "data": "2026-09-30"
+        },
+        {
+          "produto": "REF.ANTARCTICA GUARA",
+          "preco": 37.35,
+          "unidade": "un.",
+          "data": "2026-09-30"
+        }
+      ]
+    },
+    {
+      "nome": "Supermercado Brj",
+      "cnpj": "17350225000332",
+      "latitude": -16.7054781,
+      "longitude": -49.203528,
+      "endereco": "AVENIDA ALPHAVILLE FLAMBOYANT, 41,, FAZENDA GAMELEIRA, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Café em cápsula",
+          "preco": 19.99,
+          "unidade": "un.",
+          "data": "2026-10-30"
+        },
+        {
+          "produto": "Café em cápsula Mocha Dolce Gusto 216 g",
+          "preco": 18.99,
+          "unidade": "un.",
+          "data": "2023-02-01"
+        },
+        {
+          "produto": "Isotônico Limão Gatorade 500 ml",
+          "preco": 3.99,
+          "unidade": "un.",
+          "data": "2023-02-01"
+        },
+        {
+          "produto": "Isotônico Maracujá Gatorade 500 ml",
+          "preco": 3.99,
+          "unidade": "un.",
+          "data": "2023-02-01"
+        },
+        {
+          "produto": "Isotônico Uva Gatorade 500 ml",
+          "preco": 3.99,
+          "unidade": "un.",
+          "data": "2023-02-01"
+        },
+        {
+          "produto": "Suco Uva do Bem 1 l",
+          "preco": 6.99,
+          "unidade": "un.",
+          "data": "2023-02-01"
+        },
+        {
+          "produto": "Coxinha da asa 1 kg",
+          "preco": 10.79,
+          "unidade": "un.",
+          "data": "2023-02-01"
+        },
+        {
+          "produto": "Ameixa 500 g",
+          "preco": 7.99,
+          "unidade": "un.",
+          "data": "2023-02-01"
+        },
+        {
+          "produto": "Manteiga Piracanjuba 500 g",
+          "preco": 19.9,
+          "unidade": "un.",
+          "data": "2026-10-30"
+        },
+        {
+          "produto": "Queijo muçarela 150 g",
+          "preco": 4.99,
+          "unidade": "un.",
+          "data": "2026-10-30"
+        },
+        {
+          "produto": "Azeite extra 500 ml",
+          "preco": 26.9,
+          "unidade": "un.",
+          "data": "2026-10-30"
+        },
+        {
+          "produto": "Pão de queijo Forneart 400 g",
+          "preco": 8.99,
+          "unidade": "un.",
+          "data": "2023-02-01"
+        }
+      ]
+    },
+    {
+      "nome": "Bretas",
+      "cnpj": "39346861034147",
+      "latitude": -16.6190022,
+      "longitude": -49.2255898,
+      "endereco": "CONTORNO, 2914, JARDIM. BELA VISTA, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Cerveja Eisenbahn 350 ml",
+          "preco": 3.99,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Cerveja Eisenbahn 355 ml",
+          "preco": 5.89,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Chá Teekan 44 g",
+          "preco": 29.42,
+          "unidade": "un.",
+          "data": "2026-08-27"
+        },
+        {
+          "produto": "Espumante Salton",
+          "preco": 40.99,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Refrigerante Coca Cola 2 l",
+          "preco": 7.49,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Bombom",
+          "preco": 7.79,
+          "unidade": "un.",
+          "data": "2026-08-27"
+        },
+        {
+          "produto": "Cravo Bretas 20 g",
+          "preco": 4.79,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Sal Bretas 1 kg",
+          "preco": 1.99,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Óleo de soja",
+          "preco": 7.79,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Biscoito Negresco 100 g",
+          "preco": 2.19,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Pão de alho",
+          "preco": 9.99,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        },
+        {
+          "produto": "Papel alumínio Bretas",
+          "preco": 6.99,
+          "unidade": "un.",
+          "data": "2022-12-30"
+        }
+      ]
+    },
+    {
+      "nome": "Bretas",
+      "cnpj": "39346861022483",
+      "latitude": -16.6737724,
+      "longitude": -49.2541194,
+      "endereco": "ANHANGUERA, 5588, SETOR CENTRAL, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Cerveja Heineken 330 ml",
+          "preco": 41.94,
+          "unidade": "un.",
+          "data": "2026-08-22"
+        },
+        {
+          "produto": "Energético Monster 473 ml",
+          "preco": 9.49,
+          "unidade": "un.",
+          "data": "2026-08-29"
+        },
+        {
+          "produto": "Refrigerante Coca Cola 1 l",
+          "preco": 4.98,
+          "unidade": "un.",
+          "data": "2026-08-22"
+        },
+        {
+          "produto": "Refrigerante Coca Cola 1,5 l",
+          "preco": 8.39,
+          "unidade": "un.",
+          "data": "2026-08-22"
+        },
+        {
+          "produto": "Bacon Perdigão por kg",
+          "preco": 23.87,
+          "unidade": "kg",
+          "data": "2026-08-29"
+        },
+        {
+          "produto": "Costela bovina por kg",
+          "preco": 49.99,
+          "unidade": "kg",
+          "data": "2026-08-29"
+        },
+        {
+          "produto": "Batata por kg",
+          "preco": 6.94,
+          "unidade": "kg",
+          "data": "2026-08-22"
+        },
+        {
+          "produto": "Pimentão Verde por kg",
+          "preco": 6.95,
+          "unidade": "kg",
+          "data": "2026-08-29"
+        },
+        {
+          "produto": "Tomate Saladet por kg",
+          "preco": 1.66,
+          "unidade": "un.",
+          "data": "2026-08-29"
+        },
+        {
+          "produto": "Leite condensado Piracanjuba 395 g",
+          "preco": 5.99,
+          "unidade": "un.",
+          "data": "2026-08-29"
+        },
+        {
+          "produto": "Páprica 50 g",
+          "preco": 7.79,
+          "unidade": "un.",
+          "data": "2026-08-29"
+        },
+        {
+          "produto": "Pão de alho Cuisi 300 g",
+          "preco": 8.9,
+          "unidade": "un.",
+          "data": "2026-08-29"
+        }
+      ]
+    },
+    {
+      "nome": "Cema Central Mineira Atacadista",
+      "cnpj": "03083231004191",
+      "latitude": -16.6544761,
+      "longitude": -49.2535857,
+      "endereco": "ENGENHEIRO FUAD RASSI, 49, VILA JARAGUA, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Bacon Aurora por kg",
+          "preco": 35.29,
+          "unidade": "kg",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Linguiça 800 g",
+          "preco": 18.9,
+          "unidade": "un.",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Meio da asa por kg",
+          "preco": 25.9,
+          "unidade": "kg",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Batata congelada Uai Batata 2 kg",
+          "preco": 25.99,
+          "unidade": "un.",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Mandioca congelada So Mandioca 800 g",
+          "preco": 6.99,
+          "unidade": "un.",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Tomate Andrea por kg",
+          "preco": 11.89,
+          "unidade": "kg",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Queijo muçarela Vidalac por kg",
+          "preco": 44.9,
+          "unidade": "kg",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Azeitona Imperador 500 g",
+          "preco": 21.99,
+          "unidade": "un.",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Ketchup Hemmer 320 g",
+          "preco": 7.89,
+          "unidade": "un.",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Maionese Hellmanns 500 g",
+          "preco": 11.98,
+          "unidade": "un.",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Mostarda Amarela Cepera 200 g",
+          "preco": 5.98,
+          "unidade": "un.",
+          "data": "2026-05-15"
+        },
+        {
+          "produto": "Carvão Fiat Lux 4 kg",
+          "preco": 28.9,
+          "unidade": "un.",
+          "data": "2026-05-15"
+        }
+      ]
+    },
+    {
+      "nome": "Supermercado Tatico",
+      "cnpj": "24447350000169",
+      "latitude": -16.6680991,
+      "longitude": -49.2840294,
+      "endereco": "DO COMERCIO, S/N, SETOR CENTRO OESTE, GOIANIA, GO",
+      "precisao": "rua",
+      "itens": [
+        {
+          "produto": "Pipoca de micro-ondas Sinhá 90 g",
+          "preco": 2.98,
+          "unidade": "un.",
+          "data": "2022-12-29"
+        }
+      ]
+    }
+  ]
+}

@@ -17,7 +17,7 @@ from typing import Iterable, Optional
 from .categorias import categorizar
 from .modelos import PrecoObservado
 from .padronizacao import padronizar
-from .produtos import normalizar
+from .produtos import CESTA_BASICA, extrair_embalagem, normalizar
 
 # Pedaços da razão social que não ajudam a reconhecer o mercado: o código
 # entre parênteses, o tipo societário e o "comércio e indústria" de cartório.
@@ -198,3 +198,21 @@ def produto_por_chave(precos: Iterable[PrecoObservado], chave: str,
                       nomes: Optional[dict[str, str]] = None) -> Optional[Produto]:
     # Agrupa tudo (o tamanho herdado depende do conjunto) e escolhe o produto.
     return next((p for p in agrupar_produtos(precos, nomes) if p.chave == chave), None)
+
+
+def produtos_para_lista(precos):
+    """Nomes pesquisáveis com unidade de medida conhecida."""
+    catalogo = {nome: ("liquido" if unidade == "L" else "solido")
+                for nome, _, unidade in CESTA_BASICA.values()}
+    for produto in agrupar_produtos(precos):
+        embalagem = extrair_embalagem(produto.descricao)
+        if embalagem:
+            medida = embalagem[1]
+        elif produto.item_cesta:
+            medida = CESTA_BASICA[produto.item_cesta][2]
+        elif all(oferta.unidade == "kg" for oferta in produto.ofertas):
+            medida = "kg"
+        else:
+            continue
+        catalogo[produto.descricao] = "liquido" if medida == "L" else "solido"
+    return catalogo

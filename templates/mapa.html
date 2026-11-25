@@ -89,16 +89,6 @@
 
 {% block conteudo %}
 
-{% if not total_locais %}
-  <div style="padding:20px 16px">
-    <h1>Mapa indisponível</h1>
-    <p class="sub">
-      Não consegui carregar os mercados agora. Tente recarregar a página.
-    </p>
-    <a class="botao" href="{{ url_for('precos') }}">Ver os preços</a>
-  </div>
-{% else %}
-
 <div class="tela-mapa">
   <div id="mapa"></div>
 
@@ -109,6 +99,7 @@
       <input type="text" name="q" placeholder="Buscar produto ou mercado">
     </form>
 
+    {% if apenas_mapeados %}<p class="chip">Sem preços geolocalizados nesta região. Envie um cupom para contribuir.</p>{% endif %}
     <div class="chips">
       <button class="chip ativo" data-filtro="todos" type="button">Todos · {{ total_locais }}</button>
       {% for tipo, quantidade in por_tipo.items() if por_tipo|length > 1 %}
@@ -153,8 +144,8 @@
 
 <script src="{{ url_for('static', filename='vendor/leaflet.js') }}"></script>
 <script>
-  const LOCAIS = {{ locais_json|safe }};
-  const CENTRO = {{ centro_json|safe }};
+  const LOCAIS = {{ locais|tojson }};
+  const CENTRO = {{ centro|tojson }};
 
   const mapa = L.map("mapa", { zoomControl: true, scrollWheelZoom: true })
                 .setView(CENTRO, 13);
@@ -240,6 +231,7 @@
     if (local.precisao === "cep" || local.precisao === "rua") {
       meta += " · posição aproximada";
     }
+    if (local.ultima_coleta) meta += " · Última coleta em " + local.ultima_coleta;
     document.getElementById("cartao-meta").textContent = meta;
 
     const acoes = document.getElementById("cartao-acoes");
@@ -257,7 +249,7 @@
     if (local.cnpj) {
       let linha;
       if (local.cesta) {
-        linha = 'Cesta básica aqui: <span class="destaque">R$ ' + reais(local.cesta) +
+        linha = 'Subtotal dos itens com preço: <span class="destaque">R$ ' + reais(local.cesta) +
                 "</span>" + (local.itens_cesta ? " · " + local.itens_cesta + " itens" : "");
       } else {
         linha = '<span class="destaque">' + local.n_precos +
@@ -274,10 +266,9 @@
     }
     // "Como chegar": links universais que abrem o app de navegação instalado
     // (no celular) ou a versão web (no computador), já com o destino traçado.
-    const g = "https://www.google.com/maps/dir/?api=1&destination=" + destino;
-    const w = local.endereco
-      ? "https://waze.com/ul?q=" + destino + "&navigate=yes"
-      : "https://waze.com/ul?ll=" + destino + "&navigate=yes";
+    const g = "https://www.google.com/maps/dir/?api=1&destination=" + destino + "&travelmode=driving&dir_action=navigate";
+    const w = "https://waze.com/ul?ll=" + encodeURIComponent(local.latitude + "," + local.longitude) +
+              "&navigate=yes&utm_source=tabao";
     const a = "https://maps.apple.com/?daddr=" + destino + "&dirflg=d";
     const navegacao =
       '<div class="rota-rotulo">Como chegar</div>' +
@@ -391,5 +382,4 @@
   });
 </script>
 
-{% endif %}
 {% endblock %}

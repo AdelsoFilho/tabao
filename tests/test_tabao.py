@@ -1778,17 +1778,17 @@ def test_listas_privadas_unidades_e_persistencia(web_contas):
     assert bia.post(lista, data={"csrf": _csrf(bia, "/listas"), "produto": "Arroz",
                                 "quantidade": "1", "unidade": "KG"}).status_code == 404
 
-    for tipo, unidades in (("solido", ["KG", "g"]), ("liquido", ["ML", "L"])):
-        url = lista + "?tipo=" + tipo
+    for produto, unidades in (("Arroz", ["KG", "g"]), ("Leite", ["ML", "L"])):
+        url = lista + "?q=" + produto
         html = BeautifulSoup(ana.get(url).data, "html.parser")
         assert [o.text for o in html.select("select[name=unidade] option")] == unidades
         for unidade in unidades:
-            dados = {"csrf": csrf, "produto": "Produto " + unidade,
+            dados = {"csrf": csrf, "produto": produto,
                      "quantidade": "1,25", "unidade": unidade}
             assert ana.post(url, data=dados).status_code == 302
 
     for unidade, quantidade in [("L", "1"), ("g", "0"), ("g", "-1"), ("KG", "NaN")]:
-        resposta = ana.post(lista, data={"csrf": csrf, "produto": "Inválido",
+        resposta = ana.post(lista, data={"csrf": csrf, "produto": "Arroz",
                             "unidade": unidade, "quantidade": quantidade})
         assert resposta.status_code == 200
     assert ana.post(lista, data={"csrf": "não-válido"}).status_code == 400
@@ -1825,3 +1825,22 @@ def test_historico_por_conta_e_reenvio(web_contas, web_com_sefaz_falsa, cupom_re
     assert historico.get_data(as_text=True).count(sufixo) == 1
     with web_contas.app.app_context():
         assert len(web_contas.repositorio()) == len(cupom_real.itens)
+
+
+def test_mapa_vazio_mantem_pontos_de_goiania(cliente_web):
+    import json
+    html = cliente_web.app.test_client().get("/mapa").get_data(as_text=True)
+    pontos = json.loads(html.split("const LOCAIS = ", 1)[1].split(";\n", 1)[0])
+    assert len(pontos) > 0
+    assert "Sem preços geolocalizados" in html
+    assert all(not p.get("cesta") for p in pontos)
+
+
+def test_lista_busca_por_nome_sem_acentos(web_contas):
+    cliente = web_contas.app.test_client()
+    _cadastrar(cliente)
+    url = cliente.post("/listas", data={"nome": "Mercado", "csrf": _csrf(cliente, "/listas")}).location
+    assert "Açúcar" in cliente.get(url + "?q=acu").get_data(as_text=True)
+    assert "Nenhum produto encontrado" in cliente.get(url + "?q=inexistente").get_data(as_text=True)
+    assert cliente.post(url, data={"csrf": _csrf(cliente, "/listas"), "produto": "inexistente",
+                                  "quantidade": "1", "unidade": "KG"}).status_code == 400

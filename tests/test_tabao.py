@@ -1778,18 +1778,15 @@ def test_listas_privadas_unidades_e_persistencia(web_contas):
     assert bia.post(lista, data={"csrf": _csrf(bia, "/listas"), "produto": "Arroz",
                                 "quantidade": "1", "unidade": "KG"}).status_code == 404
 
-    for produto, unidades in (("Arroz", ["KG", "g"]), ("Leite", ["ML", "L"])):
+    for produto in ("Arroz", "Leite"):
         url = lista + "?q=" + produto
         html = BeautifulSoup(ana.get(url).data, "html.parser")
-        assert [o.text for o in html.select("select[name=unidade] option")] == unidades
-        for unidade in unidades:
-            dados = {"csrf": csrf, "produto": produto,
-                     "quantidade": "1,25", "unidade": unidade}
-            assert ana.post(url, data=dados).status_code == 302
-
-    for unidade, quantidade in [("L", "1"), ("g", "0"), ("g", "-1"), ("KG", "NaN")]:
-        resposta = ana.post(lista, data={"csrf": csrf, "produto": "Arroz",
-                            "unidade": unidade, "quantidade": quantidade})
+        assert html.select_one("select[name=unidade]") is None
+        assert html.select_one("label[for=quantidade]")
+        assert ana.post(url, data={"csrf": csrf, "produto": produto,
+                                   "quantidade": "1,25"}).status_code == 302
+    for quantidade in ("0", "-1", "NaN"):
+        resposta = ana.post(lista, data={"csrf": csrf, "produto": "Arroz", "quantidade": quantidade})
         assert resposta.status_code == 200
     assert ana.post(lista, data={"csrf": "não-válido"}).status_code == 400
     ana.post("/sair", data={"csrf": csrf})
@@ -1798,7 +1795,7 @@ def test_listas_privadas_unidades_e_persistencia(web_contas):
     html = ana.get(lista)
     assert html.cache_control.no_store
     itens = BeautifulSoup(html.data, "html.parser").select("section li")
-    assert len(itens) == 4 and all("1,25" in item.text for item in itens)
+    assert len(itens) == 2 and all("1,25" in item.text for item in itens)
 
 
 def test_historico_por_conta_e_reenvio(web_contas, web_com_sefaz_falsa, cupom_real):
@@ -1832,7 +1829,7 @@ def test_mapa_vazio_mantem_pontos_de_goiania(cliente_web):
     html = cliente_web.app.test_client().get("/mapa").get_data(as_text=True)
     pontos = json.loads(html.split("const LOCAIS = ", 1)[1].split(";\n", 1)[0])
     assert len(pontos) > 0
-    assert "Sem preços geolocalizados" in html
+    assert "Buscar por nome ou CNPJ" in html
     assert all(not p.get("cesta") for p in pontos)
 
 
@@ -1844,3 +1841,27 @@ def test_lista_busca_por_nome_sem_acentos(web_contas):
     assert "Nenhum produto encontrado" in cliente.get(url + "?q=inexistente").get_data(as_text=True)
     assert cliente.post(url, data={"csrf": _csrf(cliente, "/listas"), "produto": "inexistente",
                                   "quantidade": "1", "unidade": "KG"}).status_code == 400
+
+
+def test_pacotes_na_lista_sem_seletor_de_medida(web_contas, monkeypatch):
+    monkeypatch.setattr(web_contas, "produtos_para_lista", lambda _: {"Arroz 5 kg": "solido"})
+    c = web_contas.app.test_client()
+    _cadastrar(c)
+    url = c.post("/listas", data={"nome": "Semana", "csrf": _csrf(c, "/listas")}).location
+    token = _csrf(c, "/listas")
+    assert "Número de embalagens" in c.get(url, query_string={"q": "Arroz 5 kg"}).get_data(as_text=True)
+    for qtd, esperado in (("0,5", 200), ("0", 200), ("2", 302)):
+        assert c.post(url, data={"csrf": token, "produto": "Arroz 5 kg",
+                                 "quantidade": qtd}).status_code == esperado
+    assert "2 embalagens" in c.get(url).get_data(as_text=True)
+
+
+def test_cadastro_sem_cupom_permanece_pesquisavel(cliente_web):
+    import json
+    cliente = cliente_web.app.test_client()
+    mapa = cliente.get("/mapa").get_data(as_text=True)
+    pontos = json.loads(mapa.split("const LOCAIS = ", 1)[1].split(";\n", 1)[0])
+    assert len({p["cnpj"] for p in pontos}) == len(pontos)
+    filial = next(p for p in pontos if not p["n_precos"])
+    html = cliente.get("/mapa/cadastros", query_string={"q": filial["cnpj"]}).get_data(as_text=True)
+    assert filial["cnpj"] in html and "Ver no mapa" in html

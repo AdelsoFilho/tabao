@@ -66,9 +66,25 @@ create table if not exists itens_lista (
     tipo text not null,
     quantidade numeric(15,3) not null check (quantidade > 0),
     unidade text not null,
-    check ((tipo = 'solido' and unidade in ('KG','g')) or
-           (tipo = 'liquido' and unidade in ('ML','L')))
+    constraint itens_lista_medida check ((tipo = 'solido' and unidade in ('KG','g')) or
+           (tipo = 'liquido' and unidade in ('ML','L')) or
+           (tipo in ('solido','liquido') and unidade = 'emb' and quantidade = trunc(quantidade)))
 );
+do $$
+begin
+    if not exists (select 1 from pg_constraint where conrelid = 'itens_lista'::regclass
+                   and conname = 'itens_lista_medida') then
+        lock table itens_lista in access exclusive mode;
+        if exists (select 1 from pg_constraint where conrelid = 'itens_lista'::regclass
+                   and conname = 'itens_lista_medida') then return; end if;
+        alter table itens_lista drop constraint if exists itens_lista_check;
+        alter table itens_lista add constraint itens_lista_medida check (
+            (tipo = 'solido' and unidade in ('KG','g')) or
+            (tipo = 'liquido' and unidade in ('ML','L')) or
+            (tipo in ('solido','liquido') and unidade = 'emb' and quantidade = trunc(quantidade))
+        );
+    end if;
+end $$;
 create index if not exists itens_lista_lista_idx on itens_lista(lista_id);
 create table if not exists historico_cupons (
     usuario_id text not null references usuarios(id) on delete cascade,

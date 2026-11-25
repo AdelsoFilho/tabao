@@ -22,6 +22,7 @@ import time
 import unicodedata
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from functools import lru_cache
 from typing import Iterable, Optional
 
 OVERPASS = "https://overpass-api.de/api/interpreter"
@@ -804,3 +805,8 @@ def importar_area(area: str, caminho_cache: str | Path = "dados/mapa.json",
     cache.locais = locais
     cache.salvar()
     return cache
+
+@lru_cache(maxsize=1)
+def cadastro_goiania():
+    caminho = DADOS_EMBARCADOS.with_name("cadastro_mercados_goiania.json")
+    return json.loads(caminho.read_text(encoding="utf-8"))["locais"]

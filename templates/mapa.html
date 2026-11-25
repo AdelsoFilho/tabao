@@ -99,14 +99,10 @@
       <input type="text" name="q" placeholder="Buscar produto ou mercado">
     </form>
 
-    {% if apenas_mapeados %}<p class="chip">Sem preços geolocalizados nesta região. Envie um cupom para contribuir.</p>{% endif %}
     <div class="chips">
-      <button class="chip ativo" data-filtro="todos" type="button">Todos · {{ total_locais }}</button>
-      {% for tipo, quantidade in por_tipo.items() if por_tipo|length > 1 %}
-        <button class="chip" data-filtro="{{ tipo }}" type="button">
-          {{ tipos[tipo] if tipo in tipos else tipo }} · {{ quantidade }}
-        </button>
-      {% endfor %}
+      <button class="chip ativo" data-filtro="todos" aria-pressed="true" type="button">Todos · {{ total_locais }}</button>
+      <button class="chip" data-filtro="precos" aria-pressed="false" type="button">Com preços · {{ com_precos }}</button>
+      <a class="chip" href="{{ url_for('mercados_cadastrados') }}">Buscar por nome ou CNPJ</a>
     </div>
   </div>
 
@@ -147,7 +143,7 @@
   const LOCAIS = {{ locais|tojson }};
   const CENTRO = {{ centro|tojson }};
 
-  const mapa = L.map("mapa", { zoomControl: true, scrollWheelZoom: true })
+  const mapa = L.map("mapa", { zoomControl: true, scrollWheelZoom: true, preferCanvas: true })
                 .setView(CENTRO, 13);
 
   // Satélite como visão padrão: o usuário reconhece o mercado pelo prédio e
@@ -192,10 +188,10 @@
     return "";
   }
 
-  LOCAIS.forEach(function (local) {
-    const temPreco = Boolean(local.cnpj);
+  LOCAIS.slice().sort((a,b) => Boolean(a.n_precos) - Boolean(b.n_precos)).forEach(function (local) {
+    const temPreco = Boolean(local.n_precos);
     const marcador = L.circleMarker([local.latitude, local.longitude], {
-      radius: temPreco ? 11 : 7,
+      radius: temPreco ? 11 : 5,
       color: "#fff", weight: 2,
       fillColor: temPreco ? "#2C5F2D" : "#C1440E",
       fillOpacity: temPreco ? 1 : 0.8,
@@ -231,6 +227,7 @@
     if (local.precisao === "cep" || local.precisao === "rua") {
       meta += " · posição aproximada";
     }
+    if (local.cnpj) meta += " · CNPJ " + local.cnpj;
     if (local.ultima_coleta) meta += " · Última coleta em " + local.ultima_coleta;
     document.getElementById("cartao-meta").textContent = meta;
 
@@ -246,7 +243,7 @@
                                    : local.latitude + "," + local.longitude;
     const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + destino;
     let valores = "";
-    if (local.cnpj) {
+    if (local.n_precos) {
       let linha;
       if (local.cesta) {
         linha = 'Subtotal dos itens com preço: <span class="destaque">R$ ' + reais(local.cesta) +
@@ -283,12 +280,12 @@
 
     // A comparação mora numa tela própria: aqui só o atalho, já apontando
     // este mercado para ele aparecer destacado na lista.
-    const vale = local.cnpj
+    const vale = local.n_precos
       ? '<a class="botao secundario" style="padding:11px 18px;font-size:14px" href="/comparar?cnpj=' +
         encodeURIComponent(local.cnpj) + "&lat=" + local.latitude + "&lon=" + local.longitude +
         '">Vale a pena ir?</a>'
       : "";
-    const principal = local.cnpj
+    const principal = local.n_precos
       ? '<a class="botao" style="padding:11px 18px;font-size:14px" href="/mercado/' +
         encodeURIComponent(local.cnpj) + '">Ver preços</a>'
       : '<a class="botao" style="padding:11px 18px;font-size:14px" href="/enviar">Enviar cupom daqui</a>';
@@ -309,14 +306,15 @@
   mapa.on("click", fecharCartao);
 
   // Filtros aplicados sem recarregar a página.
-  document.querySelectorAll(".chip").forEach(function (chip) {
+  document.querySelectorAll("button[data-filtro]").forEach(function (chip) {
     chip.addEventListener("click", function () {
-      document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("ativo"); });
+      document.querySelectorAll("button[data-filtro]").forEach(function (c) { c.classList.remove("ativo"); c.setAttribute("aria-pressed", "false"); });
       chip.classList.add("ativo");
+      chip.setAttribute("aria-pressed", "true");
       const filtro = chip.dataset.filtro;
 
       marcadores.forEach(function (m) {
-        const mostrar = filtro === "todos" || m.local.tipo === filtro;
+        const mostrar = filtro === "todos" || Boolean(m.local.n_precos);
         if (mostrar) grupo.addLayer(m.marcador); else grupo.removeLayer(m.marcador);
       });
       enquadrar();
@@ -333,7 +331,9 @@
   // "Ver no mapa" da tela de comparação chega com ?foco=lat,lon: abre direto
   // aquele mercado, em vez de enquadrar todos.
   function mercadoEmFoco() {
-    const foco = new URLSearchParams(location.search).get("foco");
+    const params = new URLSearchParams(location.search);
+    if (params.has("filial")) return LOCAIS.find(l => l.cnpj === params.get("filial"));
+    const foco = params.get("foco");
     if (!foco) return null;
     const [lat, lon] = foco.split(",").map(parseFloat);
     return LOCAIS.find(function (l) {

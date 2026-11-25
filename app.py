@@ -33,9 +33,9 @@ from tabao.categorias import nome_da_categoria, todas_as_categorias
 from tabao.cesta import cesta_comparavel, estatisticas_do_item, montar_ranking
 from tabao.categorias import categorizar
 from tabao.chave import ChaveInvalidaError, interpretar
-from tabao.produtos import normalizar, CESTA_BASICA, classificar, nome_do_item
+from tabao.produtos import extrair_embalagem, normalizar, CESTA_BASICA, classificar, nome_do_item
 from tabao.qrcode_nfce import QRCodeInvalidoError, interpretar_url, ler_de_imagem
-from tabao.mapa import (CacheMapa, MapaError, TIPOS_OSM, importar_area,
+from tabao.mapa import (cadastro_goiania, CacheMapa, MapaError, TIPOS_OSM, importar_area,
                         locais_dos_estabelecimentos, localizar_estabelecimento,
                         localizar_estabelecimentos)
 from tabao.rota import (CONSUMO_PADRAO_KM_L, PRECO_COMBUSTIVEL_PADRAO, avaliar,
@@ -424,20 +424,23 @@ def lista_compras(id_lista):
         if selecionado not in catalogo:
             abort(400)
         tipo = catalogo[selecionado]
-        unidade = request.form.get("unidade")
+        embalado = bool(extrair_embalagem(selecionado))
+        unidade = "emb" if embalado else UNIDADES[tipo][0]
         texto = request.form.get("quantidade", "").strip().replace(",", ".")
-        if unidade not in UNIDADES[tipo]:
-            flash("Escolha uma unidade válida para o produto.", "erro")
+        if embalado and not re.fullmatch(r"[0-9]{1,12}", texto):
+            flash("Para embalagens, informe uma quantidade inteira.", "erro")
         elif not re.fullmatch(r"[0-9]{1,12}(?:\.[0-9]{1,3})?", texto) or Decimal(texto) <= 0:
             flash("Informe uma quantidade positiva, com até três casas decimais.", "erro")
         else:
             if not repo.adicionar_item(usuario.id, id_lista, selecionado, tipo, Decimal(texto), unidade):
                 abort(404)
+            flash(f"{selecionado} adicionado à lista.", "sucesso")
             return redirect(url_for("lista_compras", id_lista=id_lista))
 
     return render_template("lista.html", nome=lista[0], itens=lista[1], id_lista=id_lista,
                            nomes=nomes, consulta=consulta, selecionado=selecionado,
-                           resultados=resultados, unidades=UNIDADES[catalogo[selecionado]] if selecionado else ())
+                           resultados=resultados, embalado=bool(selecionado and extrair_embalagem(selecionado)),
+                           medida=UNIDADES[catalogo[selecionado]][0] if selecionado else None)
 
 
 @app.get("/meus-cupons")
@@ -942,11 +945,6 @@ def inicio():
     cache = CacheMapa(MAPA)
     repo = repositorio()
     com_precos = _mercados_com_precos(repo, cache)
-    todos = com_precos or cache.locais
-    por_tipo: dict[str, int] = {}
-    for local in todos:
-        por_tipo[local.tipo] = por_tipo.get(local.tipo, 0) + 1
-
     # Valores por mercado, para mostrar de forma discreta no mapa e no cartão.
     # cobertura_minima=0.0 para incluir mesmo quem tem poucos itens da cesta.
     custos = {c.cnpj: c for c in montar_ranking(repo.precos, cobertura_minima=0.0).estabelecimentos}
@@ -977,7 +975,15 @@ def inicio():
         "fonte": local.fonte,
         "precisao": local.precisao,
         **(valores(local.cnpj) if local.cnpj else {}),
-    } for local in todos]
+    } for local in com_precos]
+
+    conhecidos = {local["cnpj"] for local in locais}
+    for filial in cadastro_goiania():
+        if filial["latitude"] is None or filial["cnpj"] in conhecidos:
+            continue
+        locais.append({**filial, "tipo": "supermarket", "tipo_legivel": filial["atividade"],
+                       "fonte": "cadastro", **valores(filial["cnpj"])})
+    quantidade_com_preco = sum(bool(local.get("n_precos")) for local in locais)
 
     centro = list(cache.centro) if cache.centro else None
     if centro is None and locais:
@@ -988,14 +994,26 @@ def inicio():
     return render_template(
         "mapa.html",
         cache=cache,
-        total_locais=len(todos),
-        apenas_mapeados=not com_precos,
-        por_tipo=dict(sorted(por_tipo.items(), key=lambda kv: -kv[1])),
-
-        tipos=TIPOS_OSM,
+        total_locais=len(locais), com_precos=quantidade_com_preco,
         locais=locais,
         centro=centro,
     )
+
+
+@app.get("/mapa/cadastros")
+def mercados_cadastrados():
+    termo = request.args.get("q", "").strip()[:120]
+    busca = normalizar(termo)
+    digitos = re.sub(r"[^0-9]", "", termo)
+    locais = [f for f in cadastro_goiania() if
+              busca in normalizar(f["nome"] + " " + f["endereco"]) or
+              (digitos and not re.search(r"[a-zA-Z]", termo) and digitos in f["cnpj"])]
+    por_pagina = 40
+    paginas = max(1, (len(locais) + por_pagina - 1) // por_pagina)
+    pagina = min(paginas, max(1, request.args.get("pagina", 1, type=int)))
+    inicio = (pagina - 1) * por_pagina
+    return render_template("cadastros.html", locais=locais[inicio:inicio + por_pagina],
+                           total=len(locais), pagina=pagina, paginas=paginas, termo=termo)
 
 
 @app.route("/api/qr", methods=["POST"])

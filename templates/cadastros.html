@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titulo %}Mercados de Goiânia · TáBão{% endblock %}
+{% block cabeca %}
+<style>
+.filiais{max-width:48rem;margin:auto}.filiais article{margin:.65rem 0;padding:1rem 1.2rem}
+.filiais article h2{margin:.2rem 0;color:#214734;font-size:1.1rem;letter-spacing:normal;text-transform:none}
+.filiais article p{margin:.45rem 0}.filiais a:focus-visible,.filiais input:focus-visible{outline:3px solid #175b9c;outline-offset:3px}
+.filiais nav{display:flex;gap:.8rem;align-items:center;justify-content:center;margin:1rem 0}
+</style>
+{% endblock %}
+{% block conteudo %}<main class="filiais">
+<a href="{{ url_for('inicio') }}">← Mapa</a>
+<h1>Mercados de Goiânia</h1>
+<form class="cartao form-conta" method="get">
+  <label for="q">Nome, CNPJ ou endereço</label>
+  <input id="q" type="text" name="q" value="{{ termo }}">
+  <button class="botao" type="submit">Buscar</button>
+</form>
+<p>{{ total }} filiais · Cadastro de novembro de 2026</p>
+{% for f in locais %}
+<article class="cartao">
+  <h2>{{ f.nome }}</h2>
+  <p>{{ f.atividade }} · CNPJ {{ f.cnpj }}</p>
+  <p>{{ f.endereco }}</p>
+  {% if f.latitude is not none %}<a class="botao secundario" href="{{ url_for('inicio', filial=f.cnpj) }}">Ver no mapa</a>
+  {% else %}<span>Coordenadas pendentes · </span><a href="https://www.google.com/maps/search/?api=1&amp;query={{ f.endereco|urlencode }}" target="_blank" rel="noopener">Consultar endereço no Google Maps</a>{% endif %}
+</article>
+{% endfor %}
+<nav aria-label="Páginas do cadastro">
+  {% if pagina > 1 %}<a class="botao secundario" href="{{ url_for('mercados_cadastrados',q=termo,pagina=pagina-1) }}">Anterior</a>{% endif %}
+  Página {{ pagina }} de {{ paginas }}
+  {% if pagina < paginas %}<a class="botao secundario" href="{{ url_for('mercados_cadastrados',q=termo,pagina=pagina+1) }}">Próxima</a>{% endif %}
+</nav></main>
+{% endblock %}

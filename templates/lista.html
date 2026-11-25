@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}{{ nome }} · TáBão{% endblock %}
+{% block conteudo %}
+<a href="{{ url_for('listas') }}">Minhas listas</a>
+<h1>{{ nome }}</h1>
+<section class="cartao">
+  <h2>Produtos</h2>
+  <ul>{% for produto, qtd, unidade in itens %}
+    <li>{{ produto }} — {{ qtd|string|replace('.', ',') }} {{ unidade }}</li>
+  {% else %}<li>A lista está vazia.</li>{% endfor %}</ul>
+</section>
+<form method="post" class="cartao form-conta">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <h2>Adicionar produto</h2>
+  <nav aria-label="Tipo do produto">
+    {% for chave, rotulo in [('solido', 'Sólido'), ('liquido', 'Líquido')] %}
+      {% if tipo == chave %}<strong>{{ rotulo }}</strong>{% else %}
+        <a href="{{ url_for('lista_compras', id_lista=id_lista, tipo=chave) }}">{{ rotulo }}</a>
+      {% endif %}
+    {% endfor %}
+  </nav>
+  <label for="produto">Produto</label>
+  <input id="produto" name="produto" required maxlength="120" value="{{ request.form.get('produto', '') }}">
+  <label for="quantidade">Quantidade</label>
+  <input id="quantidade" name="quantidade" inputmode="decimal" required value="{{ request.form.get('quantidade', '') }}">
+  <label for="unidade">Unidade</label>
+  <select id="unidade" name="unidade">{% for u in unidades %}
+    <option{% if request.form.get('unidade') == u %} selected{% endif %}>{{ u }}</option>
+  {% endfor %}</select>
+  <button class="botao" type="submit">Adicionar à lista</button>
+</form>
+{% endblock %}

@@ -12,6 +12,9 @@ import json
 import logging
 import os
 import secrets
+import re
+from decimal import Decimal
+from filelock import FileLock, Timeout
 import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -211,6 +214,15 @@ def repositorio():
     fechada no fim da requisição (ver `fechar_repositorio`).
     """
     if "repo" not in g:
+        if "trava_base" not in g and not os.environ.get("DATABASE_URL", "").strip():
+            # O JSON local é compartilhado entre requisições de leitura e escrita.
+            Path(BASE).parent.mkdir(parents=True, exist_ok=True)
+            trava = FileLock(str(BASE) + ".lock", timeout=10)
+            try:
+                trava.acquire()
+            except Timeout as erro:
+                raise BancoError("A base local está ocupada.") from erro
+            g.trava_base = trava
         g.repo = criar_repositorio(BASE)
     return g.repo
 
@@ -238,13 +250,13 @@ def _token_csrf() -> str:
 
 def _conferir_csrf() -> None:
     enviado = request.form.get("csrf", "")
-    if not enviado or not secrets.compare_digest(enviado, session.get("csrf", "")):
+    if not enviado or not enviado.isascii() or not secrets.compare_digest(enviado, session.get("csrf", "")):
         abort(400)
 
 
 def _destino_seguro(destino: str) -> str:
     """Só volta para páginas do próprio site (evita redirecionar para golpes)."""
-    if destino and destino.startswith("/") and not destino.startswith("//"):
+    if destino and destino.startswith("/") and not destino.startswith("//") and "\\" not in destino and all(ord(c) >= 32 for c in destino):
         return destino
     return url_for("inicio")
 
@@ -368,13 +380,78 @@ def perfil():
     )
 
 
+UNIDADES = {"solido": ("KG", "g"), "liquido": ("ML", "L")}
+
+
+@app.route("/listas", methods=["GET", "POST"])
+def listas():
+    usuario = usuario_atual()
+    if not usuario:
+        return redirect(url_for("entrar", proximo=request.path))
+    repo = repositorio()
+    if request.method == "POST":
+        _conferir_csrf()
+        nome = request.form.get("nome", "").strip()
+        if not 1 <= len(nome) <= 100:
+            flash("Dê à lista um nome de até 100 caracteres.", "erro")
+        else:
+            id_lista = secrets.token_hex(16)
+            repo.criar_lista(usuario.id, id_lista, nome)
+            return redirect(url_for("lista_compras", id_lista=id_lista))
+    return render_template("listas.html", listas=repo.listas(usuario.id))
+
+
+@app.route("/listas/<id_lista>", methods=["GET", "POST"])
+def lista_compras(id_lista):
+    usuario = usuario_atual()
+    if not usuario:
+        return redirect(url_for("entrar", proximo=request.path))
+    repo = repositorio()
+    lista = repo.obter_lista(usuario.id, id_lista)
+    if lista is None:
+        abort(404)
+    tipo = request.args.get("tipo", "solido")
+    if tipo not in UNIDADES:
+        abort(400)
+    if request.method == "POST":
+        _conferir_csrf()
+        nome = request.form.get("produto", "").strip()
+        unidade = request.form.get("unidade")
+        texto = request.form.get("quantidade", "").strip().replace(",", ".")
+        if not 1 <= len(nome) <= 120:
+            flash("Informe um produto de até 120 caracteres.", "erro")
+        elif unidade not in UNIDADES[tipo]:
+            flash("Escolha uma unidade válida para o tipo do produto.", "erro")
+        elif not re.fullmatch(r"[0-9]{1,12}(?:\.[0-9]{1,3})?", texto) or Decimal(texto) <= 0:
+            flash("Informe uma quantidade positiva, com até três casas decimais.", "erro")
+        else:
+            if not repo.adicionar_item(usuario.id, id_lista, nome, tipo, Decimal(texto), unidade):
+                abort(404)
+            return redirect(url_for("lista_compras", id_lista=id_lista, tipo=tipo))
+    return render_template("lista.html", nome=lista[0], itens=lista[1], tipo=tipo,
+                           id_lista=id_lista, unidades=UNIDADES[tipo])
+
+
+@app.get("/meus-cupons")
+def meus_cupons():
+    usuario = usuario_atual()
+    if not usuario:
+        return redirect(url_for("entrar", proximo=request.path))
+    return render_template("meus_cupons.html", cupons=repositorio().historico(usuario.id))
+
+
 @app.teardown_appcontext
 def fechar_repositorio(_erro=None):
     """Devolve a conexão ao pooler: sem isto cada requisição vazaria uma."""
     repo = g.pop("repo", None)
     fechar = getattr(repo, "fechar", None)
-    if fechar:
-        fechar()
+    try:
+        if fechar:
+            fechar()
+    finally:
+        trava = g.pop('trava_base', None)
+        if trava:
+            trava.release()
 
 
 @app.template_filter("reais")
@@ -586,6 +663,28 @@ def _por_no_mapa(repo, cnpj: str) -> None:
         app.logger.warning("Não consegui localizar o mercado %s: %s", cnpj, erro)
 
 
+def _registrar_envio(repo, cupom):
+    usuario = usuario_atual()
+    if usuario:
+        return repo.registrar_do_usuario(cupom, usuario.id)
+    return repo.registrar_cupom(cupom)
+
+
+@app.before_request
+def proteger_envio_da_conta():
+    if request.method == "POST" and request.endpoint in {"enviar", "confirmar"} and usuario_atual():
+        _conferir_csrf()
+
+
+@app.after_request
+def proteger_paginas_pessoais(resposta):
+    if session.get("usuario_id") or request.endpoint in {
+        "listas", "lista_compras", "meus_cupons", "perfil", "entrar", "cadastro", "sair"
+    }:
+        resposta.cache_control.no_store = True
+    return resposta
+
+
 @app.route("/enviar", methods=["GET", "POST"])
 def enviar():
     """Recebe a foto do cupom (ou a URL do QR) e mostra os itens para conferência."""
@@ -604,11 +703,11 @@ def enviar():
 
     try:
         if not url_qrcode and foto and foto.filename:
-            sufixo = Path(foto.filename).suffix or ".jpg"
+            sufixo = ".jpg"
             with tempfile.NamedTemporaryFile(suffix=sufixo, delete=False) as arquivo:
-                foto.save(arquivo.name)
                 caminho = arquivo.name
             try:
+                foto.save(caminho)
                 url_qrcode = ler_de_imagem(caminho)
             except QRCodeInvalidoError:
                 # A leitura principal é no navegador; esta é só reserva. No
@@ -635,7 +734,7 @@ def enviar():
         return redirect(volta)
 
     repo = repositorio()
-    if repo.ja_processado(qr.chave):
+    if not usuario_atual() and repo.ja_processado(qr.chave):
         flash("Este cupom já está na base.", "aviso")
         return redirect(volta if direto else url_for("precos"))
 
@@ -658,8 +757,12 @@ def enviar():
         # (interpretar_url) e passou na validação; só pula o "está correto?".
         if not LIMITE_CONFIRMACOES.permitir(_origem()):
             return _muitos_pedidos()
-        gravados = repo.registrar_cupom(cupom)
+        gravados = _registrar_envio(repo, cupom)
         repo.salvar()
+        if not gravados:
+            flash("Cupom já registrado. Você pode consultá-lo em Meus cupons." if usuario_atual()
+                  else "Este cupom já está na base.", "aviso")
+            return redirect(volta)
         _por_no_mapa(repo, cupom.estabelecimento.cnpj)
         flash(f"{gravados} produtos de {nome_amigavel(cupom.estabelecimento.nome)} "
               "adicionados. Pode ler o próximo!", "sucesso")
@@ -711,11 +814,14 @@ def confirmar():
         return redirect(url_for("enviar"))
 
     repo = repositorio()
-    if repo.ja_processado(cupom.chave):
+    if not usuario_atual() and repo.ja_processado(cupom.chave):
         flash("Este cupom já está na base.", "aviso")
         return redirect(url_for("precos"))
-    gravados = repo.registrar_cupom(cupom)
+    gravados = _registrar_envio(repo, cupom)
     repo.salvar()
+    if not gravados:
+        flash("Cupom já registrado.", "aviso")
+        return redirect(url_for("meus_cupons" if usuario_atual() else "precos"))
     _por_no_mapa(repo, cupom.estabelecimento.cnpj)
 
     flash(f"{gravados} produtos adicionados à base. Obrigado por contribuir!", "sucesso")
@@ -885,7 +991,11 @@ def api_qr():
     oficial da SEFAZ. É instantâneo (sem rede), então a câmera pode recusar
     um QR qualquer na hora e continuar lendo, sem sair da tela.
     """
-    url = ((request.get_json(silent=True) or {}).get("url") or "").strip()
+    dados = request.get_json(silent=True)
+    url = dados.get("url") if isinstance(dados, dict) else None
+    if not isinstance(url, str):
+        return jsonify({"ok": False, "erro": "Informe a URL do QR Code."}), 400
+    url = url.strip()
     try:
         qr = interpretar_url(url)
     except QRCodeInvalidoError as erro:
@@ -893,7 +1003,7 @@ def api_qr():
     return jsonify({
         "ok": True,
         "chave": qr.chave,
-        "ja_na_base": repositorio().ja_processado(qr.chave),
+        "ja_na_base": not usuario_atual() and repositorio().ja_processado(qr.chave),
     })
 
 

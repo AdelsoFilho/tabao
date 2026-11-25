@@ -11,7 +11,7 @@
  * dado que envelhece: a rede sempre tem prioridade quando está disponível.
  */
 
-const VERSAO = "tabao-v4";
+const VERSAO = "tabao-v5";
 const CACHE_ESTATICO = `${VERSAO}-estatico`;
 const CACHE_PAGINAS = `${VERSAO}-paginas`;
 
@@ -35,7 +35,7 @@ const ESSENCIAIS = [
 self.addEventListener("install", (evento) => {
   evento.waitUntil(
     caches.open(CACHE_ESTATICO)
-      .then((cache) => cache.addAll(ESSENCIAIS))
+      .then((cache) => cache.addAll(ESSENCIAIS.map((url) => new Request(url, {credentials: 'omit'}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -68,7 +68,8 @@ self.addEventListener("fetch", (evento) => {
   // APIs ficam de fora: a resposta leva a posição do usuário (que não deve
   // ser guardada no aparelho) e, sem rede, devolver a página /offline no lugar
   // de JSON fazia o mapa dizer "Não consegui traçar a rota".
-  if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/api/") ||
+      /^\/(listas|meus-cupons|perfil|entrar|cadastro)(\/|$)/.test(url.pathname)) return;
 
   if (ehEstatico(url)) {
     evento.respondWith(
@@ -87,6 +88,7 @@ self.addEventListener("fetch", (evento) => {
   evento.respondWith(
     fetch(requisicao)
       .then((resposta) => {
+        if (!resposta.ok || resposta.headers.get("Cache-Control")?.includes("no-store")) return resposta;
         const copia = resposta.clone();
         caches.open(CACHE_PAGINAS).then((cache) => cache.put(requisicao, copia));
         return resposta;

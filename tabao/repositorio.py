@@ -103,6 +103,8 @@ class Repositorio:
         # Registro dos mercados: nome, endereço e coordenadas, por CNPJ.
         self._estabelecimentos: dict[str, Estabelecimento] = {}
         self._usuarios: dict[str, Usuario] = {}
+        self._listas = {}
+        self._historicos = {}
         self.carregar()
 
     # ---- persistência ----
@@ -121,6 +123,8 @@ class Repositorio:
             self._guardar_corrompido()
             return
 
+        self._listas = dados.get('listas', {})
+        self._historicos = dados.get('historicos', {})
         self._precos = [PrecoObservado.de_dicionario(d) for d in dados.get("precos", [])]
         # Categoria recalculada na leitura: regra nova vale também para o que
         # já está gravado.
@@ -140,6 +144,8 @@ class Repositorio:
         self.caminho.parent.mkdir(parents=True, exist_ok=True)
         conteudo = {
             "precos": [p.para_dicionario() for p in self._precos],
+            "listas": self._listas,
+            "historicos": self._historicos,
             "cupons_processados": sorted(self._chaves_processadas),
             "estabelecimentos": {
                 cnpj: asdict(e) for cnpj, e in self._estabelecimentos.items()
@@ -180,6 +186,41 @@ class Repositorio:
     def atualizar_usuario(self, usuario: Usuario) -> None:
         self._usuarios[usuario.id] = usuario
         self.salvar()
+
+    def registrar_do_usuario(self, cupom, usuario_id):
+        quantidade = self.registrar_cupom(cupom)
+        self._historicos.setdefault(usuario_id, {})[cupom.chave] = [
+            cupom.estabelecimento.nome, cupom.emitido_em.isoformat()]
+        return quantidade
+
+    def historico(self, usuario_id):
+        notas = self._historicos.get(usuario_id, {})
+        return [(nome, datetime.fromisoformat(data), chave[-6:])
+                for chave, (nome, data) in sorted(notas.items(),
+                    key=lambda par: par[1][1], reverse=True)]
+
+    def criar_lista(self, usuario_id, id_lista, nome):
+        self._listas.setdefault(usuario_id, {})[id_lista] = {"nome": nome, "itens": []}
+        self.salvar()
+
+    def listas(self, usuario_id):
+        listas = self._listas.get(usuario_id, {})
+        return sorted(((id_, lista["nome"]) for id_, lista in listas.items()),
+                      key=lambda par: (par[1], par[0]))
+
+    def obter_lista(self, usuario_id, id_lista):
+        lista = self._listas.get(usuario_id, {}).get(id_lista)
+        if lista is None:
+            return None
+        return lista["nome"], [(i["nome"], i["quantidade"], i["unidade"]) for i in lista["itens"]]
+
+    def adicionar_item(self, usuario_id, id_lista, nome, tipo, quantidade, unidade):
+        lista = self._listas.get(usuario_id, {}).get(id_lista)
+        if lista is None:
+            return False
+        lista["itens"].append(dict(nome=nome, tipo=tipo, quantidade=str(quantidade), unidade=unidade))
+        self.salvar()
+        return True
 
     # ---- escrita ----
 

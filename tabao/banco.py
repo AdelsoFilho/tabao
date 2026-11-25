@@ -73,6 +73,31 @@ create table if not exists usuarios (
     consumo_km_l      numeric(5,2),
     criado_em         timestamptz not null default now()
 );
+
+create table if not exists listas (
+    id text primary key,
+    usuario_id text not null references usuarios(id) on delete cascade,
+    nome text not null
+);
+create index if not exists listas_usuario_idx on listas(usuario_id);
+create table if not exists itens_lista (
+    id bigserial primary key,
+    lista_id text not null references listas(id) on delete cascade,
+    nome text not null,
+    tipo text not null,
+    quantidade numeric(15,3) not null check (quantidade > 0),
+    unidade text not null,
+    check ((tipo = 'solido' and unidade in ('KG','g')) or
+           (tipo = 'liquido' and unidade in ('ML','L')))
+);
+create index if not exists itens_lista_lista_idx on itens_lista(lista_id);
+create table if not exists historico_cupons (
+    usuario_id text not null references usuarios(id) on delete cascade,
+    chave text not null references cupons(chave) on delete cascade,
+    registrado_em timestamptz not null default now(),
+    primary key (usuario_id, chave)
+);
+
 """
 
 
@@ -270,6 +295,48 @@ class RepositorioPostgres(_UsuariosPostgres):
             if getattr(erro, "sqlstate", None) == "23505":
                 return 0
             raise
+
+    def registrar_do_usuario(self, cupom, usuario_id):
+        with self._conexao.transaction():
+            quantidade = self.registrar_cupom(cupom)
+            self._conexao.execute(
+                "insert into historico_cupons (usuario_id, chave) values (%s,%s) "
+                "on conflict do nothing", (usuario_id, cupom.chave))
+        return quantidade
+
+    def historico(self, usuario_id):
+        return self._conexao.execute(
+            "select e.nome, c.emitido_em, right(c.chave, 6) from historico_cupons h "
+            "join cupons c on c.chave=h.chave join estabelecimentos e on e.cnpj=c.cnpj "
+            "where h.usuario_id=%s order by c.emitido_em desc, c.chave", (usuario_id,)
+        ).fetchall()
+
+    def criar_lista(self, usuario_id, id_lista, nome):
+        self._conexao.execute("insert into listas (id,usuario_id,nome) values (%s,%s,%s)",
+                              (id_lista, usuario_id, nome))
+
+    def listas(self, usuario_id):
+        return self._conexao.execute(
+            "select id,nome from listas where usuario_id=%s order by nome,id",
+            (usuario_id,)).fetchall()
+
+    def obter_lista(self, usuario_id, id_lista):
+        lista = self._conexao.execute(
+            "select nome from listas where usuario_id=%s and id=%s", (usuario_id, id_lista)
+        ).fetchone()
+        if lista is None:
+            return None
+        itens = self._conexao.execute(
+            "select nome,quantidade,unidade from itens_lista where lista_id=%s order by id",
+            (id_lista,)).fetchall()
+        return lista[0], itens
+
+    def adicionar_item(self, usuario_id, id_lista, nome, tipo, quantidade, unidade):
+        resultado = self._conexao.execute(
+            "insert into itens_lista (lista_id,nome,tipo,quantidade,unidade) "
+            "select id,%s,%s,%s,%s from listas where id=%s and usuario_id=%s",
+            (nome, tipo, quantidade, unidade, id_lista, usuario_id))
+        return resultado.rowcount == 1
 
     def _gravar_cupom(self, cupom: Cupom) -> int:
         limpar_cache()
@@ -482,7 +549,11 @@ def criar_repositorio(caminho_json=None):
         # O DDL é idempotente, mas rodá-lo a cada requisição custa uma ida ao
         # banco à toa. Uma vez por processo (por partida a frio, na Vercel) basta.
         if not _esquema_garantido:
-            repositorio.criar_esquema()
+            try:
+                repositorio.criar_esquema()
+            except Exception as erro:
+                repositorio.fechar()
+                raise BancoError("Não foi possível preparar as tabelas do TáBão.") from erro
             _esquema_garantido = True
         return repositorio
 

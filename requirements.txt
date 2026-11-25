@@ -4,6 +4,7 @@
 # (static/vendor/jsQR.js). No servidor ele custaria mais de 100 MB e
 # estouraria o limite de tamanho da funcao serverless da Vercel.
 # Para usar a linha de comando localmente: pip install -r requirements-dev.txt
+filelock>=3.13
 requests>=2.31
 beautifulsoup4>=4.12
 lxml>=5.0

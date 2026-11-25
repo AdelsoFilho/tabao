@@ -47,6 +47,7 @@
 </div>
 
 <form method="post" action="{{ url_for('confirmar') }}">
+  {% if usuario %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endif %}
   <!-- O cupom viaja assinado: nada é guardado no servidor entre as telas. -->
   <input type="hidden" name="cupom" value="{{ token }}">
   <button class="botao grande" type="submit">Está correto — adicionar</button>

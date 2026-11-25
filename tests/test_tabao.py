@@ -1759,3 +1759,69 @@ def test_google_so_entra_com_chave_e_na_rua_oficial(monkeypatch):
     monkeypatch.setenv("GOOGLE_MAPS_KEY", "chave-de-teste")
     assert mapa.geocodificar_google("AVENIDA", "BELA VISTA", "1077", "JARDIM BELA VISTA",
                                     "GOIANIA", "74863-050") == (-16.7349, -49.2357, "endereco")
+
+def test_listas_privadas_unidades_e_persistencia(web_contas):
+    from bs4 import BeautifulSoup
+
+    ana = web_contas.app.test_client()
+    bia = web_contas.app.test_client()
+    assert ana.get("/listas").status_code == 302
+    _cadastrar(ana)
+    _cadastrar(bia, "bia@exemplo.com")
+    csrf = _csrf(ana, "/listas")
+    resposta = ana.post("/listas", data={"nome": "Compra semanal", "csrf": csrf})
+    assert resposta.status_code == 302
+    lista = resposta.location
+    assert "📋" in ana.get("/listas").get_data(as_text=True)
+    assert bia.get(lista).status_code == 404
+    assert "Compra semanal" not in bia.get("/listas").get_data(as_text=True)
+    assert bia.post(lista, data={"csrf": _csrf(bia, "/listas"), "produto": "Arroz",
+                                "quantidade": "1", "unidade": "KG"}).status_code == 404
+
+    for tipo, unidades in (("solido", ["KG", "g"]), ("liquido", ["ML", "L"])):
+        url = lista + "?tipo=" + tipo
+        html = BeautifulSoup(ana.get(url).data, "html.parser")
+        assert [o.text for o in html.select("select[name=unidade] option")] == unidades
+        for unidade in unidades:
+            dados = {"csrf": csrf, "produto": "Produto " + unidade,
+                     "quantidade": "1,25", "unidade": unidade}
+            assert ana.post(url, data=dados).status_code == 302
+
+    for unidade, quantidade in [("L", "1"), ("g", "0"), ("g", "-1"), ("KG", "NaN")]:
+        resposta = ana.post(lista, data={"csrf": csrf, "produto": "Inválido",
+                            "unidade": unidade, "quantidade": quantidade})
+        assert resposta.status_code == 200
+    assert ana.post(lista, data={"csrf": "não-válido"}).status_code == 400
+    ana.post("/sair", data={"csrf": csrf})
+    ana.post("/entrar", data={"csrf": _csrf(ana, "/entrar"), "email": "ana@exemplo.com",
+                              "senha": "senha-forte-1"})
+    html = ana.get(lista)
+    assert html.cache_control.no_store
+    itens = BeautifulSoup(html.data, "html.parser").select("section li")
+    assert len(itens) == 4 and all("1,25" in item.text for item in itens)
+
+
+def test_historico_por_conta_e_reenvio(web_contas, web_com_sefaz_falsa, cupom_real):
+    import re
+
+    ana = web_contas.app.test_client()
+    bia = web_contas.app.test_client()
+    assert ana.get("/meus-cupons").status_code == 302
+    _cadastrar(ana)
+    _cadastrar(bia, "bia@exemplo.com")
+    csrf = _csrf(ana, "/enviar")
+    resposta = ana.post("/enviar", data={"csrf": csrf, "url": URL_QR_REAL})
+    token = re.search(r'name="cupom" value="([^"]+)"', resposta.get_data(as_text=True)).group(1)
+    assert ana.post("/confirmar", data={"cupom": token}).status_code == 400
+    assert ana.post("/confirmar", data={"csrf": csrf, "cupom": token}).status_code == 302
+    sufixo = "Cupom final " + cupom_real.chave[-6:]
+    assert sufixo in ana.get("/meus-cupons").get_data(as_text=True)
+    assert sufixo not in bia.get("/meus-cupons").get_data(as_text=True)
+    dados = {"csrf": _csrf(bia, "/enviar"), "url": URL_QR_REAL, "direto": "1"}
+    for _ in range(2):
+        assert bia.post("/enviar", data=dados).status_code == 302
+    historico = bia.get("/meus-cupons")
+    assert historico.cache_control.no_store
+    assert historico.get_data(as_text=True).count(sufixo) == 1
+    with web_contas.app.app_context():
+        assert len(web_contas.repositorio()) == len(cupom_real.itens)

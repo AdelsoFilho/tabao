@@ -52,3 +52,27 @@ create table if not exists usuarios (
     consumo_km_l      numeric(5,2),
     criado_em         timestamptz not null default now()
 );
+
+create table if not exists listas (
+    id text primary key,
+    usuario_id text not null references usuarios(id) on delete cascade,
+    nome text not null
+);
+create index if not exists listas_usuario_idx on listas(usuario_id);
+create table if not exists itens_lista (
+    id bigserial primary key,
+    lista_id text not null references listas(id) on delete cascade,
+    nome text not null,
+    tipo text not null,
+    quantidade numeric(15,3) not null check (quantidade > 0),
+    unidade text not null,
+    check ((tipo = 'solido' and unidade in ('KG','g')) or
+           (tipo = 'liquido' and unidade in ('ML','L')))
+);
+create index if not exists itens_lista_lista_idx on itens_lista(lista_id);
+create table if not exists historico_cupons (
+    usuario_id text not null references usuarios(id) on delete cascade,
+    chave text not null references cupons(chave) on delete cascade,
+    registrado_em timestamptz not null default now(),
+    primary key (usuario_id, chave)
+);

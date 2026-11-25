@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Meus cupons · TáBão{% endblock %}
+{% block conteudo %}
+<a href="{{ url_for('perfil') }}">Minha conta</a>
+<h1>Meus cupons</h1>
+<ul class="cartao">
+{% for mercado, data, final in cupons %}
+  <li><strong>{{ mercado }}</strong> · {{ data|data }} · Cupom final {{ final }}</li>
+{% else %}<li>Seus cupons aparecem aqui depois que você confirma o envio com a conta aberta.</li>{% endfor %}
+</ul>
+<a class="botao" href="{{ url_for('enviar') }}">Escanear cupom</a>
+{% endblock %}

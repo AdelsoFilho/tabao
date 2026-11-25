@@ -22,8 +22,7 @@
   <h2>{{ f.nome }}</h2>
   <p>{{ f.atividade }} · CNPJ {{ f.cnpj }}</p>
   <p>{{ f.endereco }}</p>
-  {% if f.latitude is not none %}<a class="botao secundario" href="{{ url_for('inicio', filial=f.cnpj) }}">Ver no mapa</a>
-  {% else %}<span>Coordenadas pendentes · </span><a href="https://www.google.com/maps/search/?api=1&amp;query={{ f.endereco|urlencode }}" target="_blank" rel="noopener">Consultar endereço no Google Maps</a>{% endif %}
+  <a href="https://www.google.com/maps/search/?api=1&amp;query={{ f.endereco|urlencode }}" target="_blank" rel="noopener">Consultar endereço no Google Maps</a>
 </article>
 {% endfor %}
 <nav aria-label="Páginas do cadastro">

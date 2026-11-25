@@ -26,7 +26,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template, r
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from tabao import sefaz
+from tabao import compras, sefaz
 from tabao.catalogo import (agrupar_produtos, produtos_para_lista, nome_amigavel,
                             produto_por_chave)
 from tabao.categorias import nome_da_categoria, todas_as_categorias
@@ -443,6 +443,87 @@ def lista_compras(id_lista):
                            medida=UNIDADES[catalogo[selecionado]][0] if selecionado else None)
 
 
+@app.route("/listas/<id_lista>/<modo>", methods=["GET", "POST"])
+def usar_lista(id_lista, modo):
+    if modo not in ("comprar", "comparar", "conferir"):
+        abort(404)
+    usuario = usuario_atual()
+    if not usuario:
+        return redirect(url_for("entrar", proximo=request.path))
+    repo = repositorio()
+    lista = repo.obter_lista(usuario.id, id_lista)
+    if lista is None:
+        abort(404)
+    itens = repo.itens_compra(usuario.id, id_lista)
+    if request.method == "POST":
+        _conferir_csrf()
+    ctx = dict(modo=modo, id_lista=id_lista, nome=lista[0], itens=itens)
+
+    if modo == "comprar" and request.method == "POST":
+        id_item = request.form.get("item", "")
+        atual = next((i for i in itens if str(i[0]) == id_item), None)
+        if atual is None:
+            abort(404)
+        acao = request.form.get("acao")
+        valor = None
+        if acao == "quantidade":
+            texto = request.form.get("quantidade", "").strip().replace(",", ".")
+            padrao = r"[0-9]{1,12}" if atual[3] == "emb" else r"[0-9]{1,12}(?:\.[0-9]{1,3})?"
+            if not re.fullmatch(padrao, texto) or Decimal(texto) <= 0:
+                flash("Informe uma quantidade positiva na medida indicada.", "erro")
+                return redirect(request.path)
+            valor = Decimal(texto)
+        elif acao == "marcar":
+            valor = request.form.get("comprado") == "1"
+        elif acao != "remover":
+            abort(400)
+        if not repo.mudar_item(usuario.id, id_lista, id_item, acao, valor):
+            abort(404)
+        return redirect(request.path)
+
+    if modo == "comparar":
+        origem = None
+        if request.form.get("lat") or request.form.get("lon"):
+            try:
+                lat, lon = float(request.form["lat"]), float(request.form["lon"])
+                if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+                    raise ValueError
+                origem = lat, lon
+            except (KeyError, ValueError):
+                abort(400)
+        locais = {p.cnpj: (p.latitude,p.longitude) for p in _mercados_com_precos(repo)}
+        preco = usuario.preco_combustivel or PRECO_COMBUSTIVEL_PADRAO
+        opcoes = compras.comparar_lista(compras.plano(itens), repo.precos, locais, origem,
+                                       usuario.consumo_efetivo, preco) if itens else []
+        if request.form.get("salvar"):
+            escolha = next((m for m in opcoes if m["cnpj"] == request.form["salvar"]), None)
+            if escolha is None or not escolha["cobertura"]:
+                abort(400)
+            repo.guardar_previsao(usuario.id, id_lista, escolha)
+            flash("Estimativa guardada para conferir com o cupom.", "sucesso")
+            return redirect(url_for("usar_lista", id_lista=id_lista, modo="comprar"))
+        ctx.update(opcoes=opcoes, origem=origem, preco=preco, consumo=usuario.consumo_efetivo)
+
+    if modo == "conferir":
+        notas = repo.notas_compra(usuario.id)
+        previsao = repo.previsao(usuario.id, id_lista)
+        ctx.update(notas=notas, previsao=previsao)
+        chave = request.form.get("nota")
+        pendente = session.get("nota_conferencia")
+        if not chave and pendente and pendente[0] == id_lista:
+            chave = pendente[1]
+        ctx["chave_selecionada"] = chave
+        if chave:
+            cupom = repo.detalhes_nota(usuario.id, chave)
+            if cupom is None:
+                abort(404)
+            linhas = previsao["itens"] if previsao else compras.plano(itens)
+            encontrados, extras = compras.conferir(linhas, cupom)
+            total = cupom["valor_total"] or sum(i["valor_total"] for i in cupom["itens"])
+            ctx.update(cupom=cupom, encontrados=encontrados, extras=extras, total_pago=total)
+    return render_template("usar_lista.html", **ctx)
+
+
 @app.get("/meus-cupons")
 def meus_cupons():
     usuario = usuario_atual()
@@ -674,6 +755,14 @@ def _por_no_mapa(repo, cnpj: str) -> None:
         app.logger.warning("Não consegui localizar o mercado %s: %s", cnpj, erro)
 
 
+def _voltar_a_conferencia(cupom):
+    id_lista = request.form.get("lista_origem")
+    usuario = usuario_atual()
+    if id_lista and usuario and repositorio().obter_lista(usuario.id, id_lista):
+        session["nota_conferencia"] = [id_lista, cupom.chave]
+        return redirect(url_for("usar_lista", id_lista=id_lista, modo="conferir"))
+
+
 def _registrar_envio(repo, cupom):
     usuario = usuario_atual()
     if usuario:
@@ -700,7 +789,8 @@ def proteger_paginas_pessoais(resposta):
 def enviar():
     """Recebe a foto do cupom (ou a URL do QR) e mostra os itens para conferência."""
     if request.method == "GET":
-        return render_template("enviar.html")
+        return render_template("enviar.html", lista_origem=request.args.get("lista", ""))
+
 
     if not LIMITE_ENVIOS.permitir(_origem()):
         return _muitos_pedidos()
@@ -770,6 +860,11 @@ def enviar():
             return _muitos_pedidos()
         gravados = _registrar_envio(repo, cupom)
         repo.salvar()
+        retorno = _voltar_a_conferencia(cupom)
+        if retorno:
+            if gravados:
+                _por_no_mapa(repo, cupom.estabelecimento.cnpj)
+            return retorno
         if not gravados:
             flash("Cupom já registrado. Você pode consultá-lo em Meus cupons." if usuario_atual()
                   else "Este cupom já está na base.", "aviso")
@@ -830,6 +925,11 @@ def confirmar():
         return redirect(url_for("precos"))
     gravados = _registrar_envio(repo, cupom)
     repo.salvar()
+    retorno = _voltar_a_conferencia(cupom)
+    if retorno:
+        if gravados:
+            _por_no_mapa(repo, cupom.estabelecimento.cnpj)
+        return retorno
     if not gravados:
         flash("Cupom já registrado.", "aviso")
         return redirect(url_for("meus_cupons" if usuario_atual() else "precos"))
@@ -977,13 +1077,7 @@ def inicio():
         **(valores(local.cnpj) if local.cnpj else {}),
     } for local in com_precos]
 
-    conhecidos = {local["cnpj"] for local in locais}
-    for filial in cadastro_goiania():
-        if filial["latitude"] is None or filial["cnpj"] in conhecidos:
-            continue
-        locais.append({**filial, "tipo": "supermarket", "tipo_legivel": filial["atividade"],
-                       "fonte": "cadastro", **valores(filial["cnpj"])})
-    quantidade_com_preco = sum(bool(local.get("n_precos")) for local in locais)
+    locais = [local for local in locais if local.get("n_precos")]
 
     centro = list(cache.centro) if cache.centro else None
     if centro is None and locais:
@@ -994,7 +1088,7 @@ def inicio():
     return render_template(
         "mapa.html",
         cache=cache,
-        total_locais=len(locais), com_precos=quantidade_com_preco,
+        total_locais=len(locais),
         locais=locais,
         centro=centro,
     )

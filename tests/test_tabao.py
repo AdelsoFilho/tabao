@@ -1824,13 +1824,12 @@ def test_historico_por_conta_e_reenvio(web_contas, web_com_sefaz_falsa, cupom_re
         assert len(web_contas.repositorio()) == len(cupom_real.itens)
 
 
-def test_mapa_vazio_mantem_pontos_de_goiania(cliente_web):
+def test_mapa_vazio_convida_a_enviar_cupom(cliente_web):
     import json
     html = cliente_web.app.test_client().get("/mapa").get_data(as_text=True)
     pontos = json.loads(html.split("const LOCAIS = ", 1)[1].split(";\n", 1)[0])
-    assert len(pontos) > 0
-    assert "Buscar por nome ou CNPJ" in html
-    assert all(not p.get("cesta") for p in pontos)
+    assert pontos == []
+    assert "Enviar primeiro cupom" in html
 
 
 def test_lista_busca_por_nome_sem_acentos(web_contas):
@@ -1862,6 +1861,66 @@ def test_cadastro_sem_cupom_permanece_pesquisavel(cliente_web):
     mapa = cliente.get("/mapa").get_data(as_text=True)
     pontos = json.loads(mapa.split("const LOCAIS = ", 1)[1].split(";\n", 1)[0])
     assert len({p["cnpj"] for p in pontos}) == len(pontos)
-    filial = next(p for p in pontos if not p["n_precos"])
+    filial = cliente_web.cadastro_goiania()[0]
+    assert filial["cnpj"] not in {p["cnpj"] for p in pontos}
     html = cliente.get("/mapa/cadastros", query_string={"q": filial["cnpj"]}).get_data(as_text=True)
-    assert filial["cnpj"] in html and "Ver no mapa" in html
+    assert filial["cnpj"] in html and "Google Maps" in html
+
+def test_compra_planejada_fluxo(web_contas, web_com_sefaz_falsa, cupom_real):
+    from bs4 import BeautifulSoup
+    cliente = web_contas.app.test_client()
+    _cadastrar(cliente)
+    csrf = _csrf(cliente, "/listas")
+    lista = cliente.post("/listas", data={"csrf":csrf,"nome":"Semana"}).location
+    assert cliente.post("/enviar", data={"csrf":csrf,"url":URL_QR_REAL,"direto":"1"}).status_code == 302
+    produtos = web_contas.produtos_para_lista
+    with web_contas.app.app_context():
+        catalogo = produtos(web_contas.repositorio().precos)
+    nome = next(n for n in catalogo if web_contas.extrair_embalagem(n))
+    cliente.post(lista, data={"csrf":csrf,"produto":nome,"quantidade":"1"})
+    comprar = lista + "/comprar"
+    pagina = BeautifulSoup(cliente.get(comprar).data, "html.parser")
+    item = pagina.select_one("input[name=item]")["value"]
+    for dados in ({"acao":"quantidade","quantidade":"2"},{"acao":"marcar","comprado":"1"}):
+        assert cliente.post(comprar,data={"csrf":csrf,"item":item,**dados}).status_code == 302
+    assert "1 de 1" in cliente.get(comprar).get_data(as_text=True)
+    comparar = lista+"/comparar"
+    assert "Lista completa" in cliente.get(comparar).get_data(as_text=True)
+    assert cliente.post(comparar,data={"csrf":csrf,"salvar":cupom_real.estabelecimento.cnpj}).status_code == 302
+    assert cliente.post(comprar,data={"csrf":csrf,"item":item,"acao":"remover"}).status_code == 302
+    assert "0 de 0" in cliente.get(comprar).get_data(as_text=True)
+    resposta = cliente.post(lista+"/conferir",data={"csrf":csrf,"nota":cupom_real.chave})
+    assert resposta.status_code == 200
+    html = resposta.get_data(as_text=True)
+    assert "365,31" in html and "Estimativa guardada" in html and nome in html
+    estranho = web_contas.app.test_client()
+    _cadastrar(estranho,"intruso@teste.com")
+    assert estranho.get(comparar).status_code == 404
+    propria = estranho.post("/listas",data={"nome":"Outra","csrf":_csrf(estranho,"/listas")}).location
+    assert estranho.post(propria+"/conferir",data={"csrf":_csrf(estranho,"/listas"),"nota":cupom_real.chave}).status_code == 404
+
+
+def test_comparar_lista_cobertura_embalagens_e_trajeto():
+    from datetime import datetime
+    from tabao import compras
+    from tabao.modelos import PrecoObservado
+    def preco(cnpj, desc, valor, categoria):
+        return PrecoObservado(desc, cnpj, cnpj, valor, "un. padrão", datetime(2026,11,25),
+                              "", item_cesta=categoria)
+    precos = [preco("A", "ARROZ 5KG", 4, "arroz"), preco("B", "ARROZ 5KG", 3, "arroz"),
+              preco("A", "LEITE 1L", 6, "leite")]
+    itens = compras.plano([(1,"Arroz",6,"KG",False),(2,"Leite",1000,"ML",False)])
+    a,b = compras.comparar_lista(itens, precos, {"A":(-16.65,-49.25)},(-16.60,-49.25),10,6)
+    assert a["cnpj"] == "A" and a["subtotal"] == 46
+    assert a["viagem"] > 0 and a["total"] == round(46+a["viagem"],2)
+    assert b["cnpj"] == "B" and b["subtotal"] == 30 and b["total"] is None
+
+
+def test_conferencia_respeita_embalagem_e_nao_duplica_quantidade():
+    from tabao.compras import conferir
+    lista = [{"nome":"Arroz 5 kg","unidade":"emb","qtd":1},
+             {"nome":"Arroz","unidade":"KG","qtd":3}]
+    nota = {"itens":[{"descricao":"ARROZ 1KG","unidade":"UN","quantidade":2,"valor_total":10}]}
+    (pacote, granel), extras = conferir(lista,nota)
+    assert pacote["achado"] == 0 and granel["achado"] == 2 and granel["pago"] == 10
+    assert not extras

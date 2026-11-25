@@ -11,6 +11,7 @@ O histórico é imutável por decisão de projeto: um preço novo nunca sobrescr
 um antigo. Isso preserva a série temporal que dá valor à base.
 """
 
+import uuid
 import json
 import os
 import re
@@ -124,6 +125,10 @@ class Repositorio:
             return
 
         self._listas = dados.get('listas', {})
+        for listas in self._listas.values():
+            for chave, lista in listas.items():
+                for posicao, item in enumerate(lista["itens"]):
+                    item.setdefault("id", uuid.uuid5(uuid.NAMESPACE_URL, f"{chave}/{posicao}").hex)
         self._historicos = dados.get('historicos', {})
         self._precos = [PrecoObservado.de_dicionario(d) for d in dados.get("precos", [])]
         # Categoria recalculada na leitura: regra nova vale também para o que
@@ -190,14 +195,48 @@ class Repositorio:
     def registrar_do_usuario(self, cupom, usuario_id):
         quantidade = self.registrar_cupom(cupom)
         self._historicos.setdefault(usuario_id, {})[cupom.chave] = [
-            cupom.estabelecimento.nome, cupom.emitido_em.isoformat()]
+            cupom.estabelecimento.nome, cupom.emitido_em.isoformat(), cupom.para_dicionario()]
         return quantidade
 
     def historico(self, usuario_id):
         notas = self._historicos.get(usuario_id, {})
         return [(nome, datetime.fromisoformat(data), chave[-6:])
-                for chave, (nome, data) in sorted(notas.items(),
+                for chave, (nome, data, *_) in sorted(notas.items(),
                     key=lambda par: par[1][1], reverse=True)]
+
+    def notas_compra(self, uid):
+        return sorted(((k, v[0], datetime.fromisoformat(v[1])) for k,v in self._historicos.get(uid, {}).items()
+                       if len(v) > 2), key=lambda linha: linha[2], reverse=True)
+
+    def detalhes_nota(self, uid, chave):
+        nota = self._historicos.get(uid, {}).get(chave, [])
+        return nota[2] if len(nota) > 2 else None
+
+    def itens_compra(self, uid, lista):
+        dados = self._listas.get(uid, {}).get(lista, {})
+        return [(i["id"], i["nome"], i["quantidade"], i["unidade"], i.get("comprado", False))
+                for i in dados.get("itens", [])]
+
+    def mudar_item(self, uid, lista, item, acao, valor):
+        itens = self._listas.get(uid, {}).get(lista, {}).get("itens", [])
+        for i in itens:
+            if i["id"] == item:
+                if acao == "remover":
+                    itens.remove(i)
+                elif acao == "marcar":
+                    i["comprado"] = valor
+                else:
+                    i["quantidade"] = str(valor)
+                self.salvar()
+                return True
+        return False
+
+    def previsao(self, uid, lista):
+        return self._listas[uid][lista].get("previsao")
+
+    def guardar_previsao(self, uid, lista, dados):
+        self._listas[uid][lista]["previsao"] = dados
+        self.salvar()
 
     def criar_lista(self, usuario_id, id_lista, nome):
         self._listas.setdefault(usuario_id, {})[id_lista] = {"nome": nome, "itens": []}
@@ -218,7 +257,7 @@ class Repositorio:
         lista = self._listas.get(usuario_id, {}).get(id_lista)
         if lista is None:
             return False
-        lista["itens"].append(dict(nome=nome, tipo=tipo, quantidade=str(quantidade), unidade=unidade))
+        lista["itens"].append(dict(id=uuid.uuid4().hex, nome=nome, tipo=tipo, quantidade=str(quantidade), unidade=unidade))
         self.salvar()
         return True
 

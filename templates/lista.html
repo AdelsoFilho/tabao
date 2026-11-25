@@ -24,6 +24,11 @@
 <main class="compras">
 <a class="voltar-listas" href="{{ url_for('listas') }}">← Minhas listas</a>
 <h1>{{ nome }}</h1>
+<nav class="painel" aria-label="Usar esta lista">
+  {% for modo, texto in [('comparar','Comparar mercados'), ('comprar','Modo de compra'), ('conferir','Conferir cupom')] %}
+    <a class="botao secundario" href="{{ url_for('usar_lista', id_lista=id_lista, modo=modo) }}">{{ texto }}</a>
+  {% endfor %}
+</nav>
 <div class="painel">
 <form method="get" role="search">
   <label for="q">Buscar produto</label>

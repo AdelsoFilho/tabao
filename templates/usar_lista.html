@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% set titulo = {'comparar':'Comparar mercados','comprar':'Modo de compra','conferir':'Conferir cupom'}[modo] %}
+{% block titulo %}{{ titulo }} · TáBão{% endblock %}
+{% block cabeca %}
+<style>
+.compra{max-width:52rem;margin:auto}.compra .cartao{padding:1rem 1.2rem;margin:.8rem 0}
+.compra h2{font-size:1.15rem;text-transform:none;letter-spacing:normal;color:#234b2d}
+.compra .controles{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+.compra input,.compra select{font:inherit;padding:.65rem;border:1px solid #718770;border-radius:.5rem;max-width:100%}
+.compra .botao,.compra summary{min-height:44px;cursor:pointer}.compra :focus-visible{outline:3px solid #175b9c;outline-offset:3px}
+.compra .marcado{color:#46644b}.compra p{margin:.6rem 0}
+</style>
+{% endblock %}
+{% macro csrf() %}<input type="hidden" name="csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro un(q,u) %}{{ q|qtd }} {{ ('embalagem' if q|float == 1 else 'embalagens') if u=='emb' else u }}{% endmacro %}
+{% block conteudo %}
+<main class="compra">
+<a href="{{ url_for('lista_compras', id_lista=id_lista) }}">← {{ nome }}</a>
+<h1>{{ titulo }}</h1>
+{% if modo == 'comprar' %}
+<p>{{ itens|selectattr('4')|list|length }} de {{ itens|length }} itens no carrinho.</p>
+{% for id, produto, qtd, unidade, marcado in itens %}
+<article class="cartao"><h2>{{ produto }}</h2>
+<form method="post">{{ csrf() }}<input type="hidden" name="item" value="{{ id }}">
+<input type="hidden" name="comprado" value="{{ '0' if marcado else '1' }}">
+<button class="botao {{ 'secundario' if marcado }}" name="acao" value="marcar" aria-pressed="{{ 'true' if marcado else 'false' }}">{{ '✓ No carrinho · desmarcar' if marcado else 'Marcar no carrinho' }}</button>
+<span>{{ un(qtd,unidade) }}</span>
+<details><summary>Alterar item</summary><div class="controles">
+<label for="q-{{ id }}">Quantidade ({{ 'embalagens' if unidade=='emb' else unidade }})</label>
+<input id="q-{{ id }}" size="7" inputmode="decimal" name="quantidade" value="{{ qtd|qtd }}">
+<button class="botao secundario" name="acao" value="quantidade">Salvar quantidade</button>
+<button class="botao secundario" name="acao" value="remover">Remover item</button></div></details>
+</form></article>
+{% else %}<p>Adicione produtos à lista para começar.</p>{% endfor %}
+<a class="botao" href="{{ url_for('usar_lista', id_lista=id_lista, modo='conferir') }}">Conferir com o cupom</a>
+{% elif modo == 'comparar' %}
+{% if itens %}
+<form method="post" class="cartao" id="trajeto">{{ csrf() }}
+<input type="hidden" name="lat"><input type="hidden" name="lon">
+<button type="button" id="localizar" class="botao">Incluir combustível pela minha localização</button>
+<p id="estado" role="status">Estimativa de ida e volta por distância aproximada, a {{ consumo|qtd }} km/L e R$ {{ preco|reais }}/L.</p></form>
+<script>
+document.getElementById('localizar').onclick=function(){
+ const f=document.getElementById('trajeto'), estado=document.getElementById('estado');
+ if(!navigator.geolocation){estado.textContent='Localização indisponível neste navegador.';return;}
+ estado.textContent='Buscando sua localização…';
+ navigator.geolocation.getCurrentPosition(p=>{f.elements.lat.value=p.coords.latitude;f.elements.lon.value=p.coords.longitude;f.submit();},
+ ()=>{estado.textContent='Localização indisponível. Os preços dos produtos continuam disponíveis.';},{timeout:12000});
+};
+</script>
+{% endif %}
+{% for m in opcoes %}
+<article class="cartao"><h2>{{ m.mercado }}</h2>
+<p>{{ m.cobertura }} de {{ m.itens|length }} produtos com preço · {{ 'Lista completa' if m.completo else 'Lista incompleta' }}</p>
+<p>Subtotal dos produtos com preço: <strong>R$ {{ m.subtotal|reais }}</strong></p>
+{% if origem %}<p>Combustível: {{ ('R$ '~(m.viagem|reais)) if m.viagem is not none else 'distância indisponível' }}{% if m.total is not none %} · Total da compra com viagem: <strong>R$ {{ m.total|reais }}</strong>{% endif %}</p>{% endif %}
+<details><summary>Ver produtos e datas</summary><ul>{% for i in m.itens %}<li>{{ i.nome }} · {{ un(i.qtd,i.unidade) }} · {{ ('R$ '~(i.valor|reais)~' · '~i.data) if i.valor is not none else 'Sem preço' }}</li>{% endfor %}</ul></details>
+{% if m.cobertura %}<form method="post">{{ csrf() }}
+{% if origem %}<input type="hidden" name="lat" value="{{ origem[0] }}"><input type="hidden" name="lon" value="{{ origem[1] }}">{% endif %}
+<button class="botao secundario" name="salvar" value="{{ m.cnpj }}">Guardar estimativa deste mercado</button></form>{% endif %}
+</article>
+{% else %}<p>{{ 'Nenhum mercado com preços na base.' if itens else 'Adicione produtos para comparar sua lista.' }}</p>{% endfor %}
+{% else %}
+{% if previsao %}<p>Estimativa guardada: {{ previsao.mercado }} · R$ {{ previsao.subtotal|reais }} em produtos ({{ previsao.cobertura }}/{{ previsao.itens|length }}).</p>{% else %}<p>A conferência usa os produtos da lista atual. Para comparar valores, guarde uma estimativa antes da compra.</p>{% endif %}
+{% if notas %}<form method="post" class="cartao">{{ csrf() }}
+<label for="nota">Cupom da sua conta</label><select id="nota" name="nota">{% for chave, mercado, data in notas %}<option value="{{ chave }}" {{ 'selected' if chave_selecionada == chave }}>{{ mercado }} · {{ data|data }} · final {{ chave[-6:] }}</option>{% endfor %}</select>
+<button class="botao">Conferir</button></form>
+{% else %}<p>Escaneie um cupom com a conta aberta. Para conferir um cupom antigo, escaneie-o novamente para recuperar os itens.</p>{% endif %}
+<a href="{{ url_for('enviar', lista=id_lista) }}">Escanear cupom</a>
+{% if cupom %}
+<section class="cartao"><h2>{{ cupom.estabelecimento.nome }}</h2><p>Total pago no cupom: <strong>R$ {{ total_pago|reais }}</strong></p>
+{% if previsao and previsao.completo %}<p>Diferença entre o cupom inteiro e os produtos previstos: R$ {{ (total_pago-previsao.subtotal)|reais }} (inclui extras).</p>{% endif %}
+{% for i in encontrados %}<p><strong>{{ i.nome }}</strong> · {{ 'Encontrado' if i.achado >= i.qtd else ('Parcial' if i.achado else 'Faltou') }} · {{ un(i.achado,i.unidade) }} de {{ un(i.qtd,i.unidade) }} · R$ {{ i.pago|reais }} correspondentes{% if i.valor is defined and i.valor is not none %} · previsão R$ {{ i.valor|reais }}{% endif %}</p>{% endfor %}
+{% if extras %}<h2>Além do planejado</h2><ul>{% for desc,q,u in extras %}<li>{{ desc }} · {{ un(q,u) }}</li>{% endfor %}</ul>{% endif %}
+</section>{% endif %}
+{% endif %}</main>{% endblock %}

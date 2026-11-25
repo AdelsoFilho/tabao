@@ -100,9 +100,8 @@
     </form>
 
     <div class="chips">
-      <button class="chip ativo" data-filtro="todos" aria-pressed="true" type="button">Todos · {{ total_locais }}</button>
-      <button class="chip" data-filtro="precos" aria-pressed="false" type="button">Com preços · {{ com_precos }}</button>
-      <a class="chip" href="{{ url_for('mercados_cadastrados') }}">Buscar por nome ou CNPJ</a>
+      <span class="chip ativo">Mercados com preços · {{ total_locais }}</span>
+      {% if not total_locais %}<a class="chip" href="{{ url_for('enviar') }}">Enviar primeiro cupom</a>{% endif %}
     </div>
   </div>
 
@@ -304,22 +303,6 @@
   }
   document.getElementById("fechar-cartao").addEventListener("click", fecharCartao);
   mapa.on("click", fecharCartao);
-
-  // Filtros aplicados sem recarregar a página.
-  document.querySelectorAll("button[data-filtro]").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      document.querySelectorAll("button[data-filtro]").forEach(function (c) { c.classList.remove("ativo"); c.setAttribute("aria-pressed", "false"); });
-      chip.classList.add("ativo");
-      chip.setAttribute("aria-pressed", "true");
-      const filtro = chip.dataset.filtro;
-
-      marcadores.forEach(function (m) {
-        const mostrar = filtro === "todos" || Boolean(m.local.n_precos);
-        if (mostrar) grupo.addLayer(m.marcador); else grupo.removeLayer(m.marcador);
-      });
-      enquadrar();
-    });
-  });
 
   // O contêiner só tem altura final depois do layout: avisar o Leaflet ANTES
   // de enquadrar evita que parte do mapa fique cinza.

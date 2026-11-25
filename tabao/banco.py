@@ -14,6 +14,7 @@ O histórico continua imutável: cada cupom acrescenta linhas em `precos` e nada
 é sobrescrito.
 """
 
+import json
 import os
 import time
 from collections import Counter
@@ -114,6 +115,10 @@ create table if not exists historico_cupons (
     primary key (usuario_id, chave)
 );
 
+
+alter table itens_lista add column if not exists comprado boolean not null default false;
+alter table listas add column if not exists previsao jsonb;
+alter table historico_cupons add column if not exists detalhes jsonb;
 """
 
 
@@ -316,8 +321,9 @@ class RepositorioPostgres(_UsuariosPostgres):
         with self._conexao.transaction():
             quantidade = self.registrar_cupom(cupom)
             self._conexao.execute(
-                "insert into historico_cupons (usuario_id, chave) values (%s,%s) "
-                "on conflict do nothing", (usuario_id, cupom.chave))
+                "insert into historico_cupons (usuario_id, chave, detalhes) values (%s,%s,%s::jsonb) "
+                "on conflict (usuario_id,chave) do update set detalhes=excluded.detalhes",
+                (usuario_id, cupom.chave, json.dumps(cupom.para_dicionario())))
         return quantidade
 
     def historico(self, usuario_id):
@@ -326,6 +332,39 @@ class RepositorioPostgres(_UsuariosPostgres):
             "join cupons c on c.chave=h.chave join estabelecimentos e on e.cnpj=c.cnpj "
             "where h.usuario_id=%s order by c.emitido_em desc, c.chave", (usuario_id,)
         ).fetchall()
+
+    def notas_compra(self, uid):
+        return self._conexao.execute(
+            "select h.chave,e.nome,c.emitido_em from historico_cupons h join cupons c using(chave) "
+            "join estabelecimentos e on e.cnpj=c.cnpj where h.usuario_id=%s and h.detalhes is not null "
+            "order by c.emitido_em desc", (uid,)).fetchall()
+
+    def detalhes_nota(self, uid, chave):
+        r = self._conexao.execute("select detalhes from historico_cupons where usuario_id=%s and chave=%s",
+                                  (uid, chave)).fetchone()
+        return r[0] if r else None
+
+    def itens_compra(self, uid, lista):
+        return self._conexao.execute(
+            "select i.id,i.nome,i.quantidade,i.unidade,i.comprado from itens_lista i "
+            "join listas l on l.id=i.lista_id where l.usuario_id=%s and l.id=%s order by i.id",
+            (uid, lista)).fetchall()
+
+    def mudar_item(self, uid, lista, item, acao, valor):
+        comandos = {"quantidade": "update itens_lista set quantidade=%(valor)s",
+                    "marcar": "update itens_lista set comprado=%(valor)s", "remover": "delete from itens_lista"}
+        return self._conexao.execute(comandos[acao] +
+            " where id::text=%(item)s and lista_id=%(lista)s and exists "
+            "(select 1 from listas where id=%(lista)s and usuario_id=%(uid)s)",
+            dict(valor=valor, item=item, lista=lista, uid=uid)).rowcount == 1
+
+    def previsao(self, uid, lista):
+        return self._conexao.execute("select previsao from listas where usuario_id=%s and id=%s",
+                                    (uid, lista)).fetchone()[0]
+
+    def guardar_previsao(self, uid, lista, dados):
+        self._conexao.execute("update listas set previsao=%s::jsonb where usuario_id=%s and id=%s",
+                              (json.dumps(dados), uid, lista))
 
     def criar_lista(self, usuario_id, id_lista, nome):
         self._conexao.execute("insert into listas (id,usuario_id,nome) values (%s,%s,%s)",

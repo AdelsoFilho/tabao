@@ -92,3 +92,7 @@ create table if not exists historico_cupons (
     registrado_em timestamptz not null default now(),
     primary key (usuario_id, chave)
 );
+
+alter table itens_lista add column if not exists comprado boolean not null default false;
+alter table listas add column if not exists previsao jsonb;
+alter table historico_cupons add column if not exists detalhes jsonb;

@@ -1957,3 +1957,20 @@ def test_mercado_lista_comparador_e_exclusao(web_contas, web_com_sefaz_falsa, cu
     assert cliente.post(lista+"/excluir",data={"csrf":token,"confirmar":"sim"}).status_code == 302
     assert cliente.get(lista).status_code == 404
     assert cupom_real.chave[-6:] in cliente.get("/meus-cupons").get_data(as_text=True)
+
+def test_repetir_filtrar_e_orcar(web_contas, web_com_sefaz_falsa, cupom_real):
+    c = web_contas.app.test_client()
+    _cadastrar(c)
+    token = _csrf(c, "/listas")
+    c.post("/enviar", data={"csrf": token, "url": URL_QR_REAL, "direto": "1"})
+    r = c.post("/meus-cupons/repetir", data={"csrf": token, "nota": cupom_real.chave})
+    assert r.status_code == 302
+    assert "Compra de " in c.get(r.location).get_data(as_text=True)
+    comparar = r.location + "/comparar"
+    html = c.post(comparar, data={"csrf": token, "dias": "7", "orcamento": "123,45"}).get_data(as_text=True)
+    assert "Sem preço" in html and "Saldo indisponível" in html
+    assert "123,45" in c.get(comparar).get_data(as_text=True)
+    assert c.post(comparar, data={"csrf": token, "dias": "6"}).status_code == 400
+    outro = web_contas.app.test_client()
+    _cadastrar(outro, "outro@teste.com")
+    assert outro.post("/meus-cupons/repetir", data={"csrf": _csrf(outro, "/listas"), "nota": cupom_real.chave}).status_code == 404

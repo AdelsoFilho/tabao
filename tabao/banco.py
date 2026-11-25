@@ -119,6 +119,7 @@ create table if not exists historico_cupons (
 
 alter table itens_lista add column if not exists comprado boolean not null default false;
 alter table listas add column if not exists previsao jsonb;
+alter table listas add column if not exists orcamento numeric(12,2) check (orcamento >= 0);
 alter table historico_cupons add column if not exists detalhes jsonb;
 """
 
@@ -329,7 +330,7 @@ class RepositorioPostgres(_UsuariosPostgres):
 
     def historico(self, usuario_id):
         return self._conexao.execute(
-            "select e.nome, c.emitido_em, right(c.chave, 6) from historico_cupons h "
+            "select e.nome, c.emitido_em, right(c.chave, 6), case when h.detalhes is not null then c.chave end from historico_cupons h "
             "join cupons c on c.chave=h.chave join estabelecimentos e on e.cnpj=c.cnpj "
             "where h.usuario_id=%s order by c.emitido_em desc, c.chave", (usuario_id,)
         ).fetchall()
@@ -366,6 +367,20 @@ class RepositorioPostgres(_UsuariosPostgres):
     def guardar_previsao(self, uid, lista, dados):
         self._conexao.execute("update listas set previsao=%s::jsonb where usuario_id=%s and id=%s",
                               (json.dumps(dados), uid, lista))
+
+    def orcamento(self, uid, lista):
+        return self._conexao.execute("select orcamento from listas where usuario_id=%s and id=%s",
+                                    (uid, lista)).fetchone()[0]
+
+    def salvar_orcamento(self, uid, lista, valor):
+        self._conexao.execute("update listas set orcamento=%s where usuario_id=%s and id=%s",
+                              (valor, uid, lista))
+
+    def repetir_lista(self, uid, lista, nome, itens):
+        with self._conexao.transaction():
+            self.criar_lista(uid, lista, nome)
+            for item in itens:
+                self.adicionar_item(uid, lista, **item)
 
     def excluir_lista(self, uid, lista):
         return self._conexao.execute("delete from listas where usuario_id=%s and id=%s",

@@ -200,8 +200,8 @@ class Repositorio:
 
     def historico(self, usuario_id):
         notas = self._historicos.get(usuario_id, {})
-        return [(nome, datetime.fromisoformat(data), chave[-6:])
-                for chave, (nome, data, *_) in sorted(notas.items(),
+        return [(nome, datetime.fromisoformat(data), chave[-6:], chave if detalhe else None)
+                for chave, (nome, data, *detalhe) in sorted(notas.items(),
                     key=lambda par: par[1][1], reverse=True)]
 
     def notas_compra(self, uid):
@@ -236,6 +236,18 @@ class Repositorio:
 
     def guardar_previsao(self, uid, lista, dados):
         self._listas[uid][lista]["previsao"] = dados
+        self.salvar()
+
+    def orcamento(self, uid, lista):
+        return self._listas[uid][lista].get("orcamento")
+
+    def salvar_orcamento(self, uid, lista, valor):
+        self._listas[uid][lista]["orcamento"] = str(valor) if valor is not None else None
+        self.salvar()
+
+    def repetir_lista(self, uid, lista, nome, itens):
+        self._listas.setdefault(uid, {})[lista] = {"nome": nome, "itens": [
+            dict(i, id=uuid.uuid4().hex, quantidade=str(i["quantidade"])) for i in itens]}
         self.salvar()
 
     def excluir_lista(self, uid, lista):

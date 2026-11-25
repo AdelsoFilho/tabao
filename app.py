@@ -509,8 +509,21 @@ def usar_lista(id_lista, modo):
                 abort(400)
         locais = {p.cnpj: (p.latitude,p.longitude) for p in _mercados_com_precos(repo)}
         preco = usuario.preco_combustivel or PRECO_COMBUSTIVEL_PADRAO
+        janela = request.form.get("dias", "0")
+        if janela not in {"0", "7", "30", "90"}:
+            abort(400)
+        limite = repo.orcamento(usuario.id, id_lista)
+        if "orcamento" in request.form:
+            texto = request.form["orcamento"].strip().replace(",", ".")
+            if texto and not re.fullmatch(r"[0-9]{1,10}(?:\.[0-9]{1,2})?", texto):
+                flash("Informe um orçamento válido em reais, com até duas casas decimais.", "erro")
+                return redirect(request.full_path.rstrip("?"))
+            novo = Decimal(texto) if texto else None
+            if (Decimal(str(limite)) if limite is not None else None) != novo:
+                repo.salvar_orcamento(usuario.id, id_lista, novo)
+            limite = novo
         opcoes = compras.comparar_lista(compras.plano(itens), repo.precos, locais, origem,
-                                       usuario.consumo_efetivo, preco) if itens else []
+                                       usuario.consumo_efetivo, preco, dias=int(janela)) if itens else []
         if request.form.get("salvar"):
             escolha = next((m for m in opcoes if m["cnpj"] == request.form["salvar"]), None)
             if escolha is None or not escolha["cobertura"]:
@@ -520,7 +533,8 @@ def usar_lista(id_lista, modo):
             return redirect(url_for("usar_lista", id_lista=id_lista, modo="comprar"))
         completas = [m for m in opcoes if m["total"] is not None]
         ctx.update(opcoes=opcoes, origem=origem, preco=preco, consumo=usuario.consumo_efetivo,
-                   completas=completas, locais=locais)
+                   completas=completas, locais=locais, dias=janela,
+                   orcamento=float(limite) if limite is not None else None)
 
     if modo == "conferir":
         notas = repo.notas_compra(usuario.id)
@@ -540,6 +554,31 @@ def usar_lista(id_lista, modo):
             total = cupom["valor_total"] or sum(i["valor_total"] for i in cupom["itens"])
             ctx.update(cupom=cupom, encontrados=encontrados, extras=extras, total_pago=total)
     return render_template("usar_lista.html", **ctx)
+
+
+@app.post("/meus-cupons/repetir")
+def repetir_compra():
+    usuario = usuario_atual()
+    if not usuario:
+        abort(401)
+    _conferir_csrf()
+    repo = repositorio()
+    cupom = repo.detalhes_nota(usuario.id, request.form.get("nota", ""))
+    if cupom is None:
+        abort(404)
+    try:
+        itens = compras.itens_do_cupom(cupom)
+    except ValueError as exc:
+        flash(f"Não foi possível repetir este cupom. {exc}", "erro")
+        return redirect(url_for("meus_cupons"))
+    if not itens:
+        flash("Este cupom não contém itens para repetir.", "aviso")
+        return redirect(url_for("meus_cupons"))
+    id_lista = secrets.token_hex(16)
+    data = datetime.fromisoformat(cupom["emitido_em"]).strftime("%d/%m/%Y")
+    nome = f"Compra de {data} · {cupom['estabelecimento']['nome']}"[:100]
+    repo.repetir_lista(usuario.id, id_lista, nome, itens)
+    return redirect(url_for("lista_compras", id_lista=id_lista))
 
 
 @app.get("/meus-cupons")

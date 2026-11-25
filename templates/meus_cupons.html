@@ -4,8 +4,12 @@
 <a href="{{ url_for('perfil') }}">Minha conta</a>
 <h1>Meus cupons</h1>
 <ul class="cartao">
-{% for mercado, data, final in cupons %}
-  <li><strong>{{ mercado }}</strong> · {{ data|data }} · Cupom final {{ final }}</li>
+{% for mercado, data, final, chave in cupons %}
+  <li><strong>{{ mercado }}</strong> · {{ data|data }} · Cupom final {{ final }}
+  {% if chave %}<form method="post" action="{{ url_for('repetir_compra') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="nota" value="{{ chave }}">
+    <button class="botao secundario">Repetir compra em nova lista</button>
+  </form>{% else %}<small>Escaneie novamente para repetir os itens.</small>{% endif %}</li>
 {% else %}<li>Seus cupons aparecem aqui depois que você confirma o envio com a conta aberta.</li>{% endfor %}
 </ul>
 <a class="botao" href="{{ url_for('enviar') }}">Escanear cupom</a>

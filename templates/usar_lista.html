@@ -37,7 +37,11 @@
 {% elif modo == 'comparar' %}
 {% if itens %}
 <form method="post" class="cartao" id="trajeto">{{ csrf() }}
-<input type="hidden" name="lat"><input type="hidden" name="lon">
+<input type="hidden" name="lat" value="{{ origem[0] if origem else '' }}"><input type="hidden" name="lon" value="{{ origem[1] if origem else '' }}">
+<div class="controles"><label for="dias">Preços observados</label>
+<select id="dias" name="dias">{% for valor in ['0','7','30','90'] %}<option value="{{ valor }}" {{ 'selected' if dias==valor }}>{{ 'Todo o histórico' if valor=='0' else 'Últimos '~valor~' dias' }}</option>{% endfor %}</select>
+<label for="orcamento">Orçamento da lista (R$)</label><input id="orcamento" name="orcamento" inputmode="decimal" placeholder="Opcional" value="{{ orcamento|reais|replace('.', '') if orcamento is not none else '' }}">
+<button class="botao secundario">Aplicar</button></div>
 <button type="button" id="localizar" class="botao">Incluir combustível pela minha localização</button>
 <p id="estado" role="status">Estimativa de ida e volta por distância aproximada, a {{ consumo|qtd }} km/L e R$ {{ preco|reais }}/L.</p>
 <a href="{{ url_for('perfil') }}">Alterar preço do combustível ou consumo</a></form>
@@ -65,8 +69,12 @@ document.getElementById('localizar').onclick=function(){
 <p>Subtotal dos produtos com preço: <strong>R$ {{ m.subtotal|reais }}</strong></p>
 {% if origem %}{% if m.km_ida_volta is not none %}<p>Ida e volta: {{ m.km_ida_volta|qtd }} km estimados.</p>{% endif %}<p>Combustível: {{ ('R$ '~(m.viagem|reais)) if m.viagem is not none else 'distância indisponível' }}{% if m.total is not none %} · Total da compra com viagem: <strong>R$ {{ m.total|reais }}</strong>{% endif %}</p>{% endif %}
 <details><summary>Ver produtos e datas</summary><ul>{% for i in m.itens %}<li>{{ i.nome }} · {{ un(i.qtd,i.unidade) }} · {{ ('R$ '~(i.valor|reais)~' · '~i.data) if i.valor is not none else 'Sem preço' }}</li>{% endfor %}</ul></details>
+{% if orcamento is not none %}
+{% if m.total is not none %}<p><strong>{{ 'Sobra' if m.total <= orcamento else 'Acima do orçamento' }}: R$ {{ (orcamento-m.total)|abs|reais }}</strong> · {{ 'produtos e combustível' if origem else 'somente produtos' }}</p>
+{% else %}<p>Saldo indisponível para o total desta compra.</p>{% endif %}
+{% endif %}
 {% if m.cnpj in locais %}<a class="botao secundario" href="{{ url_for('inicio', filial=m.cnpj) }}">Ver no mapa</a>{% endif %}
-{% if m.cobertura %}<form method="post">{{ csrf() }}
+{% if m.cobertura %}<form method="post">{{ csrf() }}<input type="hidden" name="dias" value="{{ dias }}">
 {% if origem %}<input type="hidden" name="lat" value="{{ origem[0] }}"><input type="hidden" name="lon" value="{{ origem[1] }}">{% endif %}
 <button class="botao secundario" name="salvar" value="{{ m.cnpj }}">Guardar estimativa deste mercado</button></form>{% endif %}
 </article>

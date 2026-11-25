@@ -96,4 +96,5 @@ create table if not exists historico_cupons (
 
 alter table itens_lista add column if not exists comprado boolean not null default false;
 alter table listas add column if not exists previsao jsonb;
+alter table listas add column if not exists orcamento numeric(12,2) check (orcamento >= 0);
 alter table historico_cupons add column if not exists detalhes jsonb;

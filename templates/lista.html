@@ -18,6 +18,9 @@
 .compras .selecao{margin-top:1rem;padding-top:1rem;border-top:1px solid #d4dfd1}
 .compras .selecao h2{margin:0 0 .75rem}
 @media(max-width:420px){.compras .linha-form{flex-wrap:wrap}.compras .linha-form input{flex-basis:100%}.compras .botao{width:100%}}
+#sugestoes{border:1px solid #baceb9;border-radius:.8rem;background:#fff;max-height:min(15rem,34vh);overflow-y:auto;margin:.4rem 0;overscroll-behavior:contain;scrollbar-color:#85a482 #eff4ed}
+#sugestoes div{padding:.7rem 1rem;min-height:44px;display:flex;align-items:center;color:#233e2d;cursor:pointer;border-bottom:1px solid #e6eee5}
+#sugestoes [aria-selected=true],#sugestoes [role=option]:hover{background:#e4f1e2;color:#183f23}
 </style>
 {% endblock %}
 {% block conteudo %}
@@ -33,10 +36,12 @@
 <form method="get" role="search">
   <label for="q">Buscar produto</label>
   <div class="linha-form">
-    <input type="search" id="q" name="q" list="catalogo" placeholder="Ex.: arroz, leite ou café" value="{{ consulta }}" required>
+    <input type="search" id="q" name="q" autocomplete="off" placeholder="Ex.: arroz, leite ou café" value="{{ consulta }}" required>
     <button class="botao" type="submit">Buscar</button>
   </div>
-  <datalist id="catalogo">{% for produto in nomes %}<option value="{{ produto }}"></option>{% endfor %}</datalist>
+  <div id="sugestoes" hidden></div>
+  <script type="application/json" id="opcoes-produto">{{ nomes|tojson }}</script>
+  <script defer src="{{ url_for('static', filename='sugestoes.js') }}"></script>
 </form>
 {% if selecionado %}
 <form class="selecao" method="post">

@@ -1,4 +1,5 @@
 from collections import defaultdict
+from datetime import date
 from decimal import Decimal, ROUND_CEILING
 
 from .catalogo import agrupar_produtos
@@ -37,9 +38,12 @@ def medida(descricao, unidade):
     return None, None, True
 
 
-def comparar_lista(linhas, precos, locais, origem, consumo, combustivel):
-    produtos = agrupar_produtos(precos)
-    mercados = {o.cnpj: o.mercado for p in produtos for o in p.ofertas}
+def comparar_lista(linhas, precos, locais, origem, consumo, combustivel, dias=0, hoje=None):
+    hoje = hoje or date.today()
+    mercados = {p.cnpj: p.nome_estabelecimento for p in precos}
+    elegiveis = [p for p in precos if not dias or 0 <= (hoje - p.observado_em.date()).days < dias]
+    produtos = agrupar_produtos(elegiveis)
+    mercados.update({o.cnpj: o.mercado for p in produtos for o in p.ofertas})
     resultado = []
     for cnpj, mercado in mercados.items():
         valores = []
@@ -99,3 +103,28 @@ def conferir(linhas, cupom):
         resultado.append({**pedido, "achado": round(achado, 6), "pago": round(pago, 2)})
     extras = [(i["descricao"], round(q, 6), i["unidade"]) for i, q in zip(cupom["itens"], restantes) if q > .000001]
     return resultado, extras
+
+
+def itens_do_cupom(cupom):
+    itens = []
+    for linha in cupom["itens"]:
+        nome = padronizar(linha["descricao"]).nome or linha["descricao"]
+        fator, medida_base, embalado = medida(linha["descricao"], linha["unidade"])
+        qtd = Decimal(str(linha["quantidade"]))
+        unidade = "emb" if embalado else medida_base
+        if not embalado:
+            qtd *= Decimal(str(fator))
+        if embalado and qtd != qtd.to_integral_value():
+            # Cupom que informa fração de uma embalagem com conteúdo conhecido.
+            if fator is None:
+                raise ValueError("Embalagem fracionada sem peso ou volume identificado.")
+            unidade = medida_base
+            qtd *= Decimal(str(fator))
+        if unidade in ("L", "KG") and qtd != qtd.quantize(Decimal(".001")):
+            unidade = "ML" if unidade == "L" else "g"
+            qtd *= 1000
+        if qtd <= 0 or qtd >= 10**12 or qtd != qtd.quantize(Decimal(".001")):
+            raise ValueError("Quantidade fora do intervalo aceito pela lista.")
+        tipo = "liquido" if medida_base == "L" else ("solido" if medida_base else "unitario")
+        itens.append(dict(nome=nome, tipo=tipo, quantidade=qtd, unidade=unidade))
+    return itens

@@ -35,7 +35,10 @@
 {% for categoria, lista in por_categoria.items() %}
   <h2>{{ nome_categoria(categoria) }}</h2>
   <div class="cartao compacto">
-    {% for p in lista %}{{ linha_no_mercado(p, cnpj) }}{% endfor %}
+    {% for p in lista %}
+      {{ linha_no_mercado(p, cnpj) }}
+      <a class="botao secundario" style="margin:0 1rem .75rem" href="{{ url_for('listas', produto=p.descricao) }}" aria-label="Adicionar {{ p.descricao }} à lista">+ Adicionar à lista</a>
+    {% endfor %}
   </div>
 {% endfor %}
 

@@ -64,14 +64,14 @@ def comparar_lista(linhas, precos, locais, origem, consumo, combustivel):
             valores.append({**item, "valor": melhor[0], "data": melhor[1]})
         cobertura = sum(v["valor"] is not None for v in valores)
         subtotal = round(sum(v["valor"] or 0 for v in valores), 2)
-        viagem = None
+        km = viagem = None
         if origem and cnpj in locais:
             km = trajeto_em_linha_reta(origem, locais[cnpj]).distancia_km
             viagem = custo_do_trajeto(km, consumo, combustivel)
         completo = bool(linhas) and cobertura == len(linhas)
         total = round(subtotal + (viagem or 0), 2) if completo and (not origem or viagem is not None) else None
         resultado.append(dict(cnpj=cnpj, mercado=mercado, itens=valores, cobertura=cobertura,
-                              subtotal=subtotal, viagem=viagem, total=total, completo=completo))
+                              km_ida_volta=round(km * 2, 2) if km is not None else None, subtotal=subtotal, viagem=viagem, total=total, completo=completo))
     return sorted(resultado, key=lambda m: (m["total"] is None, m["total"] or 0, -m["cobertura"], m["mercado"]))
 
 

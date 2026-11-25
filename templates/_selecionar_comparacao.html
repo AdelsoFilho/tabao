@@ -1,0 +1,11 @@
+{% if minhas_listas %}
+<form class="cartao form-conta" method="get" action="{{ url_for('comparar') }}">
+  <label for="base-compra">O que você quer comparar?</label>
+  <select id="base-compra" name="lista">
+    <option value="">Cesta básica</option>
+    {% for id, titulo_lista in minhas_listas %}<option value="{{ id }}" {{ 'selected' if id == id_lista }}>{{ titulo_lista }}</option>{% endfor %}
+  </select>
+  <button class="botao" type="submit">Comparar</button>
+</form>
+{% elif usuario %}<a href="{{ url_for('listas') }}">Criar uma lista para comparar</a>
+{% else %}<a href="{{ url_for('entrar', proximo=url_for('comparar')) }}">Entrar para comparar minhas listas</a>{% endif %}

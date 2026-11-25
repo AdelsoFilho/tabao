@@ -62,5 +62,11 @@
     <li><span>{{ produto }}</span><span>{{ quantidade|qtd }} {{ ('embalagem' if quantidade|float == 1 else 'embalagens') if unidade == 'emb' else unidade }}</span></li>
   {% endfor %}</ul>{% else %}<p>Busque um produto para começar sua lista.</p>{% endif %}
 </section>
+<details class="painel"><summary>Excluir esta lista</summary>
+<form method="post" action="{{ url_for('excluir_lista', id_lista=id_lista) }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <p>Excluir “{{ nome }}” remove os itens e a estimativa guardada. Os cupons continuam no seu histórico.</p>
+  <button class="botao" name="confirmar" value="sim">Confirmar exclusão da lista</button>
+</form></details>
 </main>
 {% endblock %}

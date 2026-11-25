@@ -55,6 +55,7 @@
 {% block conteudo %}
 
 <h1>Onde compensa comprar</h1>
+{% include "_selecionar_comparacao.html" %}
 <p class="sub">Cesta + combustível de ida e volta, a partir de onde você está.</p>
 <div class="resumo-veiculo" id="resumo-veiculo"></div>
 
@@ -163,7 +164,7 @@
           "</div>" +
           '<div class="contas">Cesta R$ ' + reais(r.custo_compra) + " + combustível R$ " +
             reais(r.custo_combustivel) +
-            (r.itens_estimados ? " · " + r.itens_estimados + " item(ns) pela média" : "") + "</div>" +
+            (r.itens_estimados ? " · " + r.itens_estimados + " item(ns) pela mediana" : "") + "</div>" +
           diferenca +
           '<div class="botoes">' +
             '<a class="botao secundario" href="' + verNoMapa + '">Ver no mapa</a>' +
@@ -177,7 +178,7 @@
     document.getElementById("nota-itens").innerHTML = dados.metodo === "comum"
       ? "Comparando os " + dados.itens_comparados + " itens que todos os mercados têm: " + esc(nomes) + "."
       : "Os mercados têm poucos itens em comum, então comparamos " + dados.itens_comparados +
-        " itens (" + esc(nomes) + ") e estimamos os que faltam em cada um pela média da região. " +
+        " itens (" + esc(nomes) + ") e estimamos os que faltam em cada um pela mediana da região. " +
         '<a href="/enviar">Enviar cupons</a> deixa a comparação mais precisa.';
 
     // Abrir um menu "Como chegar" fecha os outros; tocar fora fecha todos.

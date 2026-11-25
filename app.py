@@ -387,8 +387,9 @@ UNIDADES = {"solido": ("KG", "g"), "liquido": ("ML", "L")}
 def listas():
     usuario = usuario_atual()
     if not usuario:
-        return redirect(url_for("entrar", proximo=request.path))
+        return redirect(url_for("entrar", proximo=request.full_path.rstrip("?")))
     repo = repositorio()
+    produto = request.values.get("produto", "")[:160]
     if request.method == "POST":
         _conferir_csrf()
         nome = request.form.get("nome", "").strip()
@@ -397,8 +398,8 @@ def listas():
         else:
             id_lista = secrets.token_hex(16)
             repo.criar_lista(usuario.id, id_lista, nome)
-            return redirect(url_for("lista_compras", id_lista=id_lista))
-    return render_template("listas.html", listas=repo.listas(usuario.id))
+            return redirect(url_for("lista_compras", id_lista=id_lista, q=produto) if produto else url_for("lista_compras", id_lista=id_lista))
+    return render_template("listas.html", listas=repo.listas(usuario.id), produto=produto)
 
 
 @app.route("/listas/<id_lista>", methods=["GET", "POST"])
@@ -424,7 +425,7 @@ def lista_compras(id_lista):
         if selecionado not in catalogo:
             abort(400)
         tipo = catalogo[selecionado]
-        embalado = bool(extrair_embalagem(selecionado))
+        embalado = tipo == "unitario" or bool(extrair_embalagem(selecionado))
         unidade = "emb" if embalado else UNIDADES[tipo][0]
         texto = request.form.get("quantidade", "").strip().replace(",", ".")
         if embalado and not re.fullmatch(r"[0-9]{1,12}", texto):
@@ -439,8 +440,22 @@ def lista_compras(id_lista):
 
     return render_template("lista.html", nome=lista[0], itens=lista[1], id_lista=id_lista,
                            nomes=nomes, consulta=consulta, selecionado=selecionado,
-                           resultados=resultados, embalado=bool(selecionado and extrair_embalagem(selecionado)),
-                           medida=UNIDADES[catalogo[selecionado]][0] if selecionado else None)
+                           resultados=resultados, embalado=bool(selecionado and (catalogo[selecionado] == "unitario" or extrair_embalagem(selecionado))),
+                           medida=UNIDADES.get(catalogo.get(selecionado), (None,))[0])
+
+
+@app.post("/listas/<id_lista>/excluir")
+def excluir_lista(id_lista):
+    usuario = usuario_atual()
+    if not usuario:
+        abort(401)
+    _conferir_csrf()
+    if request.form.get("confirmar") != "sim":
+        abort(400)
+    if not repositorio().excluir_lista(usuario.id, id_lista):
+        abort(404)
+    flash("Lista excluída.", "sucesso")
+    return redirect(url_for("listas"))
 
 
 @app.route("/listas/<id_lista>/<modo>", methods=["GET", "POST"])
@@ -482,6 +497,7 @@ def usar_lista(id_lista, modo):
         return redirect(request.path)
 
     if modo == "comparar":
+        ctx["minhas_listas"] = repo.listas(usuario.id)
         origem = None
         if request.form.get("lat") or request.form.get("lon"):
             try:
@@ -502,7 +518,9 @@ def usar_lista(id_lista, modo):
             repo.guardar_previsao(usuario.id, id_lista, escolha)
             flash("Estimativa guardada para conferir com o cupom.", "sucesso")
             return redirect(url_for("usar_lista", id_lista=id_lista, modo="comprar"))
-        ctx.update(opcoes=opcoes, origem=origem, preco=preco, consumo=usuario.consumo_efetivo)
+        completas = [m for m in opcoes if m["total"] is not None]
+        ctx.update(opcoes=opcoes, origem=origem, preco=preco, consumo=usuario.consumo_efetivo,
+                   completas=completas, locais=locais)
 
     if modo == "conferir":
         notas = repo.notas_compra(usuario.id)
@@ -1133,7 +1151,7 @@ def api_qr():
     })
 
 
-@app.route("/comparar")
+@app.route("/comparar", methods=["GET", "POST"])
 def comparar():
     """
     Lista de mercados do mais ao menos em conta (cesta + combustível).
@@ -1142,8 +1160,13 @@ def comparar():
     usuário precisa ver nome, endereço e um "ver no mapa" de cada um.
     """
     usuario = usuario_atual()
+    escolha = request.args.get("lista", "")
+    if escolha:
+        if not usuario:
+            return redirect(url_for("entrar", proximo=request.full_path))
+        return usar_lista(escolha, "comparar")
     return render_template(
-        "comparar.html",
+        "comparar.html", minhas_listas=repositorio().listas(usuario.id) if usuario else [],
         perfil_json=json.dumps(
             usuario.preferencias(PRECO_COMBUSTIVEL_PADRAO) if usuario else None
         ),

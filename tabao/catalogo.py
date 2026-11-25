@@ -213,6 +213,7 @@ def produtos_para_lista(precos):
         elif all(oferta.unidade == "kg" for oferta in produto.ofertas):
             medida = "kg"
         else:
+            catalogo[produto.descricao] = "unitario"
             continue
         catalogo[produto.descricao] = "liquido" if medida == "L" else "solido"
     return catalogo

@@ -1924,3 +1924,36 @@ def test_conferencia_respeita_embalagem_e_nao_duplica_quantidade():
     (pacote, granel), extras = conferir(lista,nota)
     assert pacote["achado"] == 0 and granel["achado"] == 2 and granel["pago"] == 10
     assert not extras
+
+def test_mercado_lista_comparador_e_exclusao(web_contas, web_com_sefaz_falsa, cupom_real):
+    from bs4 import BeautifulSoup
+
+    cliente = web_contas.app.test_client()
+    _cadastrar(cliente)
+    token = _csrf(cliente, "/listas")
+    cliente.post("/enviar", data={"csrf":token, "url":URL_QR_REAL, "direto":"1"})
+    loja = "/mercado/" + cupom_real.estabelecimento.cnpj
+    pagina = BeautifulSoup(cliente.get(loja).data, "html.parser")
+    adicionar = pagina.select_one('a[aria-label^="Adicionar "]')
+    escolher = BeautifulSoup(cliente.get(adicionar["href"]).data, "html.parser")
+    produto = escolher.select_one('input[name="produto"]')["value"]
+    r = cliente.post("/listas", data={"csrf":token,"nome":"Feira do sábado","produto":produto})
+    lista = r.location.split("?")[0]
+    identificador = lista.rsplit("/",1)[1]
+    assert produto in cliente.get(r.location).get_data(as_text=True)
+    assert cliente.post(lista,data={"csrf":token,"produto":produto,"quantidade":"1"}).status_code == 302
+    resp = cliente.get("/comparar")
+    assert "Feira do sábado" in resp.get_data(as_text=True)
+    caminho = "/comparar?lista="+identificador
+    r = cliente.post(caminho,data={"csrf":token,"lat":"-16.68","lon":"-49.25"})
+    assert r.status_code == 200
+    assert "Feira do sábado" in r.get_data(as_text=True) and "Resultado da comparação" in r.get_data(as_text=True)
+    outro = web_contas.app.test_client()
+    _cadastrar(outro,"outra@teste.com")
+    assert outro.get(caminho).status_code == 404
+    assert outro.post(lista+"/excluir",data={"csrf":_csrf(outro,"/listas"),"confirmar":"sim"}).status_code == 404
+    assert cliente.post(lista+"/excluir",data={"confirmar":"sim"}).status_code == 400
+    assert cliente.post(lista+"/excluir",data={"csrf":token}).status_code == 400
+    assert cliente.post(lista+"/excluir",data={"csrf":token,"confirmar":"sim"}).status_code == 302
+    assert cliente.get(lista).status_code == 404
+    assert cupom_real.chave[-6:] in cliente.get("/meus-cupons").get_data(as_text=True)

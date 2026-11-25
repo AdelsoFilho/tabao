@@ -16,7 +16,8 @@
 {% block conteudo %}
 <main class="compra">
 <a href="{{ url_for('lista_compras', id_lista=id_lista) }}">← {{ nome }}</a>
-<h1>{{ titulo }}</h1>
+<h1>{{ 'Onde compensa comprar' if modo == 'comparar' else titulo }}</h1>
+{% if modo == 'comparar' %}{% include "_selecionar_comparacao.html" %}<h2>Lista: {{ nome }}</h2>{% endif %}
 {% if modo == 'comprar' %}
 <p>{{ itens|selectattr('4')|list|length }} de {{ itens|length }} itens no carrinho.</p>
 {% for id, produto, qtd, unidade, marcado in itens %}
@@ -38,7 +39,8 @@
 <form method="post" class="cartao" id="trajeto">{{ csrf() }}
 <input type="hidden" name="lat"><input type="hidden" name="lon">
 <button type="button" id="localizar" class="botao">Incluir combustível pela minha localização</button>
-<p id="estado" role="status">Estimativa de ida e volta por distância aproximada, a {{ consumo|qtd }} km/L e R$ {{ preco|reais }}/L.</p></form>
+<p id="estado" role="status">Estimativa de ida e volta por distância aproximada, a {{ consumo|qtd }} km/L e R$ {{ preco|reais }}/L.</p>
+<a href="{{ url_for('perfil') }}">Alterar preço do combustível ou consumo</a></form>
 <script>
 document.getElementById('localizar').onclick=function(){
  const f=document.getElementById('trajeto'), estado=document.getElementById('estado');
@@ -49,12 +51,21 @@ document.getElementById('localizar').onclick=function(){
 };
 </script>
 {% endif %}
+{% if opcoes and origem %}
+<section class="cartao" aria-label="Resultado da comparação">
+  {% if completas|length > 1 %}<strong>{{ completas[0].mercado }} · R$ {{ completas[0].total|reais }}</strong>
+  {% set diferenca = completas[1].total - completas[0].total %}
+  <p>{{ ("Economia estimada de R$ " ~ (diferenca|reais) ~ " frente a " ~ completas[1].mercado ~ ".") if diferenca > 0 else "Empate no menor custo estimado." }}</p>
+  {% elif completas %}<p>{{ completas[0].mercado }} é a única opção com lista completa e deslocamento calculado: R$ {{ completas[0].total|reais }}.</p>
+  {% else %}<p>Faltam preços ou distância para indicar onde a lista completa compensa.</p>{% endif %}
+</section>{% endif %}
 {% for m in opcoes %}
 <article class="cartao"><h2>{{ m.mercado }}</h2>
 <p>{{ m.cobertura }} de {{ m.itens|length }} produtos com preço · {{ 'Lista completa' if m.completo else 'Lista incompleta' }}</p>
 <p>Subtotal dos produtos com preço: <strong>R$ {{ m.subtotal|reais }}</strong></p>
-{% if origem %}<p>Combustível: {{ ('R$ '~(m.viagem|reais)) if m.viagem is not none else 'distância indisponível' }}{% if m.total is not none %} · Total da compra com viagem: <strong>R$ {{ m.total|reais }}</strong>{% endif %}</p>{% endif %}
+{% if origem %}{% if m.km_ida_volta is not none %}<p>Ida e volta: {{ m.km_ida_volta|qtd }} km estimados.</p>{% endif %}<p>Combustível: {{ ('R$ '~(m.viagem|reais)) if m.viagem is not none else 'distância indisponível' }}{% if m.total is not none %} · Total da compra com viagem: <strong>R$ {{ m.total|reais }}</strong>{% endif %}</p>{% endif %}
 <details><summary>Ver produtos e datas</summary><ul>{% for i in m.itens %}<li>{{ i.nome }} · {{ un(i.qtd,i.unidade) }} · {{ ('R$ '~(i.valor|reais)~' · '~i.data) if i.valor is not none else 'Sem preço' }}</li>{% endfor %}</ul></details>
+{% if m.cnpj in locais %}<a class="botao secundario" href="{{ url_for('inicio', filial=m.cnpj) }}">Ver no mapa</a>{% endif %}
 {% if m.cobertura %}<form method="post">{{ csrf() }}
 {% if origem %}<input type="hidden" name="lat" value="{{ origem[0] }}"><input type="hidden" name="lon" value="{{ origem[1] }}">{% endif %}
 <button class="botao secundario" name="salvar" value="{{ m.cnpj }}">Guardar estimativa deste mercado</button></form>{% endif %}

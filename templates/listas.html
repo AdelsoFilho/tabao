@@ -2,16 +2,18 @@
 {% block titulo %}Minhas listas · TáBão{% endblock %}
 {% block conteudo %}
 <a href="{{ url_for('perfil') }}">Minha conta</a>
-<h1>Minhas listas</h1>
+<h1>{{ "Escolha uma lista" if produto else "Minhas listas" }}</h1>
+{% if produto %}<p>Adicionar {{ produto }}</p>{% endif %}
 <form method="post" class="cartao form-conta">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  {% if produto %}<input type="hidden" name="produto" value="{{ produto }}">{% endif %}
   <label for="nome">Nome da lista</label>
   <input id="nome" name="nome" required maxlength="100" placeholder="Compra da semana">
   <button class="botao" type="submit">Criar lista</button>
 </form>
 <ul class="cartao">
 {% for id, nome in listas %}
-  <li><a href="{{ url_for('lista_compras', id_lista=id) }}"><span aria-hidden="true">📋</span> {{ nome }}</a></li>
+  <li><a href="{{ url_for('lista_compras', id_lista=id, q=produto) if produto else url_for('lista_compras', id_lista=id) }}"><span aria-hidden="true">📋</span> {{ nome }}</a></li>
 {% else %}<li>Você ainda não criou uma lista.</li>{% endfor %}
 </ul>
 {% endblock %}

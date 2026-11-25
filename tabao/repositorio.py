@@ -238,6 +238,14 @@ class Repositorio:
         self._listas[uid][lista]["previsao"] = dados
         self.salvar()
 
+    def excluir_lista(self, uid, lista):
+        listas = self._listas.get(uid, {})
+        if lista not in listas:
+            return False
+        del listas[lista]
+        self.salvar()
+        return True
+
     def criar_lista(self, usuario_id, id_lista, nome):
         self._listas.setdefault(usuario_id, {})[id_lista] = {"nome": nome, "itens": []}
         self.salvar()

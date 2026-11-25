@@ -88,22 +88,23 @@ create table if not exists itens_lista (
     tipo text not null,
     quantidade numeric(15,3) not null check (quantidade > 0),
     unidade text not null,
-    constraint itens_lista_medida check ((tipo = 'solido' and unidade in ('KG','g')) or
+    constraint itens_lista_medida_v2 check ((tipo = 'solido' and unidade in ('KG','g')) or
            (tipo = 'liquido' and unidade in ('ML','L')) or
-           (tipo in ('solido','liquido') and unidade = 'emb' and quantidade = trunc(quantidade)))
+           (tipo in ('solido','liquido','unitario') and unidade = 'emb' and quantidade = trunc(quantidade)))
 );
 do $$
 begin
     if not exists (select 1 from pg_constraint where conrelid = 'itens_lista'::regclass
-                   and conname = 'itens_lista_medida') then
+                   and conname = 'itens_lista_medida_v2') then
         lock table itens_lista in access exclusive mode;
         if exists (select 1 from pg_constraint where conrelid = 'itens_lista'::regclass
-                   and conname = 'itens_lista_medida') then return; end if;
+                   and conname = 'itens_lista_medida_v2') then return; end if;
         alter table itens_lista drop constraint if exists itens_lista_check;
-        alter table itens_lista add constraint itens_lista_medida check (
+        alter table itens_lista drop constraint if exists itens_lista_medida;
+        alter table itens_lista add constraint itens_lista_medida_v2 check (
             (tipo = 'solido' and unidade in ('KG','g')) or
             (tipo = 'liquido' and unidade in ('ML','L')) or
-            (tipo in ('solido','liquido') and unidade = 'emb' and quantidade = trunc(quantidade))
+            (tipo in ('solido','liquido','unitario') and unidade = 'emb' and quantidade = trunc(quantidade))
         );
     end if;
 end $$;
@@ -365,6 +366,10 @@ class RepositorioPostgres(_UsuariosPostgres):
     def guardar_previsao(self, uid, lista, dados):
         self._conexao.execute("update listas set previsao=%s::jsonb where usuario_id=%s and id=%s",
                               (json.dumps(dados), uid, lista))
+
+    def excluir_lista(self, uid, lista):
+        return self._conexao.execute("delete from listas where usuario_id=%s and id=%s",
+                                    (uid, lista)).rowcount == 1
 
     def criar_lista(self, usuario_id, id_lista, nome):
         self._conexao.execute("insert into listas (id,usuario_id,nome) values (%s,%s,%s)",

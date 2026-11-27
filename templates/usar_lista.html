@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set pagina = "listas" %}
 {% set titulo = {'comparar':'Comparar mercados','comprar':'Modo de compra','conferir':'Conferir cupom'}[modo] %}
 {% block titulo %}{{ titulo }} · TáBão{% endblock %}
 {% block cabeca %}
@@ -16,8 +17,8 @@
 {% block conteudo %}
 <main class="compra">
 <a href="{{ url_for('lista_compras', id_lista=id_lista) }}">← {{ nome }}</a>
-<h1>{{ 'Onde compensa comprar' if modo == 'comparar' else titulo }}</h1>
-{% if modo == 'comparar' %}{% include "_selecionar_comparacao.html" %}<h2>Lista: {{ nome }}</h2>{% endif %}
+<h1>{{ nome if modo == 'comparar' else titulo }}</h1>
+{% if modo == 'comparar' %}<p class="sub">Onde compensa comprar · Comparação da sua lista</p>{% include "_selecionar_comparacao.html" %}{% endif %}
 {% if modo == 'comprar' %}
 <p>{{ itens|selectattr('4')|list|length }} de {{ itens|length }} itens no carrinho.</p>
 {% for id, produto, qtd, unidade, marcado in itens %}
@@ -66,8 +67,11 @@ document.getElementById('localizar').onclick=function(){
 {% for m in opcoes %}
 <article class="cartao"><h2>{{ m.mercado }}</h2>
 <p>{{ m.cobertura }} de {{ m.itens|length }} produtos com preço · {{ 'Lista completa' if m.completo else 'Lista incompleta' }}</p>
-<p>Subtotal dos produtos com preço: <strong>R$ {{ m.subtotal|reais }}</strong></p>
-{% if origem %}{% if m.km_ida_volta is not none %}<p>Ida e volta: {{ m.km_ida_volta|qtd }} km estimados.</p>{% endif %}<p>Combustível: {{ ('R$ '~(m.viagem|reais)) if m.viagem is not none else 'distância indisponível' }}{% if m.total is not none %} · Total da compra com viagem: <strong>R$ {{ m.total|reais }}</strong>{% endif %}</p>{% endif %}
+{% if origem and m.completo and m.total is not none %}
+<p>Total da compra com viagem: <strong class="preco-lista">R$ {{ m.total|reais }}</strong></p>
+{% endif %}
+<p>Subtotal dos produtos com preço: <strong class="{{ 'preco-lista' if not (origem and m.completo and m.total is not none) }}">R$ {{ m.subtotal|reais }}</strong></p>
+{% if origem %}{% if m.km_ida_volta is not none %}<p>Ida e volta: {{ m.km_ida_volta|qtd }} km estimados.</p>{% endif %}<p>Combustível: {{ ('R$ '~(m.viagem|reais)) if m.viagem is not none else 'distância indisponível' }}</p>{% endif %}
 <details><summary>Ver produtos e datas</summary><ul>{% for i in m.itens %}<li>{{ i.nome }} · {{ un(i.qtd,i.unidade) }} · {{ ('R$ '~(i.valor|reais)~' · '~i.data) if i.valor is not none else 'Sem preço' }}</li>{% endfor %}</ul></details>
 {% if orcamento is not none %}
 {% if m.total is not none %}<p><strong>{{ 'Sobra' if m.total <= orcamento else 'Acima do orçamento' }}: R$ {{ (orcamento-m.total)|abs|reais }}</strong> · {{ 'produtos e combustível' if origem else 'somente produtos' }}</p>

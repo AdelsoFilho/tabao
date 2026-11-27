@@ -23,11 +23,11 @@
   </div>
 </div>
 
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+<div class="atalhos-conta">
   {% if pontos %}
-    <a class="botao secundario" style="padding:10px 15px;font-size:14px"
+    <a class="botao secundario"
        href="{{ url_for('inicio', foco=pontos[0].latitude ~ ',' ~ pontos[0].longitude) }}">Ver no mapa</a>
-    <a class="botao secundario" style="padding:10px 15px;font-size:14px"
+    <a class="botao secundario"
        href="{{ url_for('comparar', cnpj=pontos[0].cnpj, lat=pontos[0].latitude, lon=pontos[0].longitude) }}">Vale a pena ir?</a>
   {% endif %}
 </div>
@@ -36,8 +36,10 @@
   <h2>{{ nome_categoria(categoria) }}</h2>
   <div class="cartao compacto">
     {% for p in lista %}
+      <div class="oferta-loja">
       {{ linha_no_mercado(p, cnpj) }}
-      <a class="botao secundario" style="margin:0 1rem .75rem" href="{{ url_for('listas', produto=p.descricao) }}" aria-label="Adicionar {{ p.descricao }} à lista">+ Adicionar à lista</a>
+      <a class="adicionar-oferta" href="{{ url_for('listas', produto=p.descricao) }}" aria-label="Adicionar {{ p.descricao }} à lista">+ Adicionar à lista</a>
+      </div>
     {% endfor %}
   </div>
 {% endfor %}

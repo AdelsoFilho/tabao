@@ -2,7 +2,7 @@
 {% from "_componentes.html" import voltar, linha_produto %}
 {% set pagina = "categorias" %}
 {% block titulo %}{{ nome_atual or "Categorias" }} — TáBão{% endblock %}
-{% block voltar %}{{ voltar(url_for('precos'), "Preços") }}{% endblock %}
+{% block voltar %}{{ voltar(url_for('produtos'), "Buscar") }}{% endblock %}
 {% block conteudo %}
 
 <h1>{{ nome_atual or "Categorias" }}</h1>

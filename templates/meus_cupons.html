@@ -3,7 +3,7 @@
 {% block conteudo %}
 <a href="{{ url_for('perfil') }}">Minha conta</a>
 <h1>Meus cupons</h1>
-<ul class="cartao">
+<ul class="cartao colecao">
 {% for mercado, data, final, chave in cupons %}
   <li><strong>{{ mercado }}</strong> · {{ data|data }} · Cupom final {{ final }}
   {% if chave %}<form method="post" action="{{ url_for('repetir_compra') }}">

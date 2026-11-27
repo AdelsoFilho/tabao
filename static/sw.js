@@ -11,7 +11,7 @@
  * dado que envelhece: a rede sempre tem prioridade quando está disponível.
  */
 
-const VERSAO = "tabao-v5";
+const VERSAO = "tabao-v6";
 const CACHE_ESTATICO = `${VERSAO}-estatico`;
 const CACHE_PAGINAS = `${VERSAO}-paginas`;
 
@@ -21,6 +21,11 @@ const ESSENCIAIS = [
   // A tela da câmera precisa abrir sem internet para guardar cupons lidos.
   "/enviar",
   "/static/manifest.json",
+  "/static/tabao.css",
+  "/static/categorias/hortifruti.png",
+  "/static/categorias/mercearia.png",
+  "/static/categorias/laticinios.png",
+  "/static/categorias/bebidas.png",
   "/static/vendor/leaflet.js",
   "/static/vendor/jsQR.js",
   "/static/vendor/leitor-qr.js",

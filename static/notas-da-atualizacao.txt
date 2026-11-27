@@ -1,0 +1,37 @@
+TÁBÃO • NOTAS DA ATUALIZAÇÃO
+27 de novembro de 2026 | Patch “Feira de cara nova”
+
+A dúvida continua a mesma: “Será que o preço tá bão?”
+Agora ficou mais fácil tirar a prova antes de sair de casa.
+
+MAPA E NAVEGAÇÃO — BUFF DE VISÃO
+• O verde-escuro ficou no cabeçalho, e a busca ganhou um campo compacto sobre o mapa. No computador, o campo deixa mais espaço livre para enxergar os mercados.
+• Mapa, Preços, Cupom, Buscar e Listas dividem a barra inferior. Cor, fundo e um traço identificam a aba atual. Cupom perdeu o destaque permanente que roubava a cena das outras abas.
+• O mapa continua mostrando mercados com preços de cupons escaneados. A repaginada não colocou um mercado novo a cada esquina.
+
+BUSCA — QUATRO ATALHOS ENTRARAM NA PARTIDA
+• Digite o nome do produto ou toque em Hortifrúti, Mercearia, Laticínios e frios ou Bebidas. As categorias usam imagens da referência visual do projeto.
+• As quatro categorias ficam em duas colunas no celular. Em telas largas, aparecem lado a lado. O link “Ver todas as categorias” abre o catálogo completo.
+• Dentro de uma lista, a busca continua por digitação e sugestões de produtos.
+
+PREÇOS — O TOTAL GANHOU DESTAQUE
+• O ranking da cesta básica aparece antes das estatísticas de cobertura. Cada mercado tem o valor da cesta e a quantidade de itens coletados. Abra “Como calculamos a cesta” para ver o critério usado.
+• O botão “Comparar compra e combustível” dá acesso à comparação com deslocamento.
+• Ao comparar uma lista pessoal, o nome dela vira o título. Cada mercado mostra quantos produtos têm preço. Com a lista completa e o deslocamento calculado, o total com viagem ganha destaque. Nas demais situações, você vê o subtotal dos produtos com preço.
+
+MERCADOS E LISTAS — COMPRA COM MENOS CLIQUES PERDIDOS
+• Na página de cada mercado, o preço e a ação “Adicionar à lista” aparecem no mesmo bloco do produto.
+• Na lista de compras, comparar mercados é a ação principal. Modo de compra e conferência do cupom ficam ao lado. A confirmação de exclusão usa uma cor própria.
+• A seleção de listas tem linhas clicáveis maiores. O perfil agrupa os atalhos para listas e histórico de cupons.
+
+CUPOM E CONTA — QUALIDADE DE VIDA
+• O leitor de QR Code ganhou uma prévia clara que indica quando a câmera está desligada. “Ativar câmera” vem antes do modo de leitura contínua. As alternativas de foto e link têm rótulos diretos.
+• Entrar e Criar conta usam formulários mais estreitos no computador e botões fáceis de alcançar no celular.
+• O zoom da página está liberado. Quem navega pelo teclado pode pular o cabeçalho e acompanhar o foco na busca. A navegação identifica a aba atual para leitores de tela.
+
+BASTIDORES — NERF NO CÓDIGO SOBRANDO
+• As regras visuais compartilhadas saíram do HTML e foram para uma folha de estilos. A versão do cache do aplicativo foi atualizada para incluir a folha e as imagens.
+• Saíram o estilo do botão flutuante antigo, um formatador de distância sem chamadas e uma coleção de marcadores que o mapa preenchia sem consultar.
+
+PLACAR DO PATCH
+241 testes automatizados aprovados. Oito telas conferidas no Chrome a 390 e 1.200 pixels de largura, incluindo mapa, preços, leitor, busca, categoria, resultados, login e cadastro.

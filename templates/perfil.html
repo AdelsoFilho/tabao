@@ -4,9 +4,9 @@
 
 <h1>Olá, {{ usuario.nome.split()[0] }}</h1>
 <p class="sub">{{ usuario.email }}</p>
-<nav class="cartao" aria-label="Compras da conta">
+<nav class="atalhos-conta" aria-label="Compras da conta">
   <a class="botao" href="{{ url_for('listas') }}">Minhas listas</a>
-  <a class="botao" href="{{ url_for('meus_cupons') }}">Meus cupons</a>
+  <a class="botao secundario" href="{{ url_for('meus_cupons') }}">Meus cupons</a>
 </nav>
 
 <form class="cartao form-conta" method="post" action="{{ url_for('perfil') }}">

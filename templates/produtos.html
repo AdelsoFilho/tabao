@@ -4,25 +4,26 @@
 {% block titulo %}Buscar — TáBão{% endblock %}
 {% block conteudo %}
 
-<form class="campo-busca" method="get">
+<h1>Buscar produto</h1>
+<form role="search" class="campo-busca busca-produtos" method="get">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
        stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
   <input type="text" name="q" value="{{ termo }}"
-         placeholder="bacon, queijo, tomate..." autofocus>
+         placeholder="Arroz, leite ou tomate" aria-label="Nome do produto">
   <button type="submit">Buscar</button>
 </form>
 
 {% if not termo %}
-  <div class="chips">
-    {% for sugestao in ["tomate", "queijo", "bacon", "arroz", "leite", "carne"] %}
-      <a class="chip" href="{{ url_for('produtos', q=sugestao) }}">{{ sugestao }}</a>
+  <h2>Ver por categoria</h2>
+  <div class="grade-categorias">
+    {% for chave, nome in [('hortifruti','Hortifrúti'), ('mercearia','Mercearia'), ('laticinios','Laticínios e frios'), ('bebidas','Bebidas')] %}
+      <a class="categoria-tile" href="{{ url_for('categorias', categoria=chave) }}">
+        <img src="{{ url_for('static', filename='categorias/' ~ chave ~ '.png') }}" width="132" height="110" alt="">
+        {{ nome }}
+      </a>
     {% endfor %}
   </div>
-  <div class="cartao vazio">
-    <p>Busque qualquer produto para comparar o preço entre os mercados.</p>
-    <a class="botao secundario" href="{{ url_for('categorias') }}">Ver por categoria</a>
-  </div>
-
+  <a class="categorias-todas" href="{{ url_for('categorias') }}">Ver todas as categorias</a>
 {% elif not achados %}
   <div class="cartao vazio">
     <p>Nada encontrado para <strong>{{ termo }}</strong>.</p>

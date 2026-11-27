@@ -3,12 +3,14 @@
 {% block titulo %}Ler o cupom — TáBão{% endblock %}
 {% block cabeca %}
 <style>
-  .palco{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;
-         background:#060908;border-radius:var(--raio);overflow:hidden;
+  .palco{position:relative;width:100%;aspect-ratio:4/3;max-height:46vh;
+         background:radial-gradient(ellipse at center,#f1faf0,#d2e9d6);border-radius:var(--raio);overflow:hidden;
          border:1px solid var(--linha);display:grid;place-items:center;margin-bottom:12px}
-  .palco video{width:100%;height:100%;object-fit:cover;display:none;background:#000}
-  .palco .placeholder{text-align:center;color:#8FA594;padding:28px}
-  .palco .placeholder svg{width:48px;height:48px;opacity:.5;margin-bottom:8px}
+  .palco video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;background:#000}
+  .palco .placeholder{text-align:center;color:var(--escuro);padding:20px;background:white;border-radius:4px;box-shadow:0 6px 22px #16482920}
+  .palco .placeholder svg{width:36px;height:36px;margin:8px auto;display:block}
+  .placeholder::before{content:"";display:block;width:84px;height:26px;margin:auto;border-top:4px solid #bad1c1;background:repeating-linear-gradient(to bottom,transparent 0 6px,#d2dfd4 6px 8px)}
+  .placeholder::after{content:"";display:block;height:14px;margin:12px auto 0;width:65px;background:repeating-linear-gradient(90deg,#51705b 0 2px,transparent 2px 5px)}
   .moldura{position:absolute;inset:0;display:none;pointer-events:none}
   .moldura .alvo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);
                  width:64%;aspect-ratio:1;border-radius:16px;box-shadow:0 0 0 100vmax rgba(6,9,8,.5)}
@@ -58,7 +60,7 @@
 {% block conteudo %}
 
 <h1>Ler o cupom</h1>
-<p class="sub">Aponte a câmera para o QR Code no rodapé do cupom. Ele é lido sozinho — e nada sai do seu aparelho.</p>
+<p class="sub">Aponte a câmera para o QR Code no rodapé do cupom fiscal.</p>
 
 <div class="palco">
   <video id="video" playsinline muted autoplay></video>
@@ -79,18 +81,7 @@
   <div class="dica-cam" id="dica-cam">Encaixe o QR Code dentro da moldura</div>
 </div>
 
-<div class="status" id="status"><span class="ponto"></span><span id="status-txt">Toque para ligar a câmera</span></div>
-
-<label class="modo-caixa" for="modo-direto">
-  <span class="texto">
-    <strong>Adicionar direto, sem conferir</strong>
-    <span>Leu, bipou, gravou: a câmera já fica pronta para o próximo cupom.</span>
-  </span>
-  <span class="chave">
-    <input type="checkbox" id="modo-direto">
-    <span class="trilho"></span>
-  </span>
-</label>
+<div class="status" role="status" id="status"><span class="ponto"></span><span id="status-txt">Toque para ligar a câmera</span></div>
 
 <button class="botao grande" id="btn-ativar" type="button">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
@@ -100,6 +91,17 @@
   Ativar câmera
 </button>
 <button class="botao secundario grande oculto" id="btn-trocar" type="button" style="margin-top:10px">Trocar câmera</button>
+
+<label class="modo-caixa" style="margin-top:12px" for="modo-direto">
+  <span class="texto">
+    <strong>Adicionar direto, sem conferir</strong>
+    <span>Leu, bipou, gravou: a câmera já fica pronta para o próximo cupom.</span>
+  </span>
+  <span class="chave">
+    <input type="checkbox" id="modo-direto">
+    <span class="trilho"></span>
+  </span>
+</label>
 
 <div class="ou">ou</div>
 
@@ -114,17 +116,17 @@
          stroke-linecap="round" stroke-linejoin="round" style="width:19px;height:19px">
       <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
     </svg>
-    Escolher da galeria ou arquivos
+    Enviar foto do cupom
   </button>
   <input type="file" id="arquivo" name="foto" accept="image/*"
          style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
 
   <details class="cartao" style="margin-top:12px" id="bloco-url">
     <summary style="cursor:pointer;font-weight:600;font-size:14.5px;color:var(--verde)">
-      Ou colar a URL do QR Code
+      Colar link do QR Code
     </summary>
     <div class="campo" style="margin:14px 0 0">
-      <input type="text" name="url" id="campo-url"
+      <input type="text" name="url" id="campo-url" aria-label="Link do QR Code"
              placeholder="https://nfeweb.sefaz.go.gov.br/...?p=...">
     </div>
   </details>

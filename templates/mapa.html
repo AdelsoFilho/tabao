@@ -12,6 +12,9 @@
     .sobreposicao{position:absolute;top:0;left:0;right:0;z-index:400;padding:12px 14px 0;
                   pointer-events:none}
     .sobreposicao > *{pointer-events:auto}
+    .sobreposicao .campo-busca{max-width:620px;min-height:48px}
+    .sobreposicao .chip{min-height:0}
+    .sobreposicao .chips{width:fit-content;max-width:100%}
     .campo-busca{box-shadow:0 4px 16px rgba(27,58,42,.20);margin-bottom:10px}
     .chip{box-shadow:0 2px 8px rgba(27,58,42,.14)}
 
@@ -30,7 +33,7 @@
     .cartao-local{max-height:62%;overflow-y:auto;overscroll-behavior:contain}
     .cartao-local .nome{font-weight:800;font-size:16.5px;margin-bottom:2px;padding-right:20px}
     .cartao-local .meta{color:var(--suave);font-size:13px;margin-bottom:12px}
-    .fechar{position:absolute;top:10px;right:12px;background:none;border:none;
+    .fechar-local{position:absolute;top:10px;right:12px;background:none;border:none;
             color:var(--suave);font-size:22px;line-height:1;padding:4px;cursor:pointer}
 
     /* Atalho para a tela de comparação, no canto inferior do mapa. */
@@ -96,7 +99,7 @@
     <form class="campo-busca" method="get" action="{{ url_for('produtos') }}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
            stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="text" name="q" placeholder="Buscar produto ou mercado">
+      <input type="text" name="q" aria-label="Buscar produto" placeholder="Buscar produto por nome">
     </form>
 
     <div class="chips">
@@ -130,7 +133,7 @@
   </a>
 
   <div class="cartao-local" id="cartao-local">
-    <button class="fechar" id="fechar-cartao" type="button" aria-label="Fechar">&times;</button>
+    <button class="fechar-local" id="fechar-cartao" type="button" aria-label="Fechar">&times;</button>
     <div class="nome" id="cartao-nome"></div>
     <div class="meta" id="cartao-meta"></div>
     <div id="cartao-acoes"></div>
@@ -171,14 +174,11 @@
                    { position: "topright", collapsed: true }).addTo(mapa);
 
   const grupo = L.featureGroup().addTo(mapa);
-  const marcadores = [];
 
   // Formata um número no padrão brasileiro (1234.5 -> "1.234,50").
   function reais(n) {
     return Number(n).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
   }
-
-  function km(n) { return String(Math.round(n * 10) / 10).replace(".", ","); }
 
   // Texto curto do valor de um mercado: a cesta quando dá, senão nº de preços.
   function etiquetaValor(local) {
@@ -211,7 +211,6 @@
       }
     }
 
-    marcadores.push({ marcador: marcador, local: local });
     grupo.addLayer(marcador);
   });
 

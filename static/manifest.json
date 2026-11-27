@@ -8,8 +8,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#F7F9F6",
-  "theme_color": "#1B3A2A",
+  "background_color": "#f4faf5",
+  "theme_color": "#0d422c",
   "categories": ["shopping", "food", "finance"],
   "icons": [
     {

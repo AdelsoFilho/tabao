@@ -1,11 +1,14 @@
 {% extends "base.html" %}
+{% set pagina = "listas" %}
 {% block titulo %}{{ nome }} · TáBão{% endblock %}
 {% block cabeca %}
 <style>
 .compras{max-width:48rem;margin:0 auto;padding:1rem 0 2rem}
 .compras h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:.35rem 0 1rem;overflow-wrap:anywhere}
 .compras h2{margin:0;color:#224c33;text-transform:none;font-size:1.18rem;letter-spacing:normal}
-.compras .painel{padding:clamp(1rem,3vw,1.6rem);border:1px solid #cedacb;background:white;border-radius:1rem;margin:0 0 1rem}
+.compras nav{display:flex;flex-wrap:wrap;gap:.5rem}
+.compras summary{cursor:pointer;font-weight:650}
+.compras details .botao{background:#8b3427}
 .compras .voltar-listas,.compras .resultado{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;color:#235334}
 .compras ul{list-style:none;padding:0;margin:.6rem 0 0}
 .compras li{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-top:1px solid #dde5d9;padding:.8rem 0;overflow-wrap:anywhere}
@@ -27,12 +30,12 @@
 <main class="compras">
 <a class="voltar-listas" href="{{ url_for('listas') }}">← Minhas listas</a>
 <h1>{{ nome }}</h1>
-<nav class="painel" aria-label="Usar esta lista">
+<nav class="cartao" aria-label="Usar esta lista">
   {% for modo, texto in [('comparar','Comparar mercados'), ('comprar','Modo de compra'), ('conferir','Conferir cupom')] %}
-    <a class="botao secundario" href="{{ url_for('usar_lista', id_lista=id_lista, modo=modo) }}">{{ texto }}</a>
+    <a class="botao {{ 'secundario' if not loop.first }}" href="{{ url_for('usar_lista', id_lista=id_lista, modo=modo) }}">{{ texto }}</a>
   {% endfor %}
 </nav>
-<div class="painel">
+<div class="cartao">
 <form method="get" role="search">
   <label for="q">Buscar produto</label>
   <div class="linha-form">
@@ -61,13 +64,13 @@
 </div>
 {% endif %}
 </div>
-<section class="painel" aria-labelledby="itens">
+<section class="cartao" aria-labelledby="itens">
   <h2 id="itens">Produtos na lista ({{ itens|length }})</h2>
   {% if itens %}<ul>{% for produto, quantidade, unidade in itens %}
     <li><span>{{ produto }}</span><span>{{ quantidade|qtd }} {{ ('embalagem' if quantidade|float == 1 else 'embalagens') if unidade == 'emb' else unidade }}</span></li>
   {% endfor %}</ul>{% else %}<p>Busque um produto para começar sua lista.</p>{% endif %}
 </section>
-<details class="painel"><summary>Excluir esta lista</summary>
+<details class="cartao"><summary>Excluir esta lista</summary>
 <form method="post" action="{{ url_for('excluir_lista', id_lista=id_lista) }}">
   <input type="hidden" name="csrf" value="{{ csrf_token() }}">
   <p>Excluir “{{ nome }}” remove os itens e a estimativa guardada. Os cupons continuam no seu histórico.</p>
